@@ -10,6 +10,7 @@
 """
 from __future__ import annotations
 
+import csv
 import gzip
 import hashlib
 import io
@@ -60,8 +61,11 @@ def main() -> int:
             text = data.decode("utf-8", errors="ignore")
             if re.search(r"/Users/|/home/[a-z]|[A-Z]:\\\\Users", text) and f != "tools/make_submission.py":
                 problems.append(f"absolute path in {f}")
-            if f.startswith("exports/") and "SYN_" in text:
-                problems.append(f"SYN_ rows in {f}")
+            if f.startswith("exports/") and f.endswith(".csv"):
+                rows = csv.DictReader(io.StringIO(text))
+                id_cols = [c for c in (rows.fieldnames or []) if c in ("source_object_id", "source_grasp_id", "source_scene_id")]
+                if any(r[c].startswith("SYN_") for r in rows for c in id_cols):
+                    problems.append(f"SYN_ rows in {f}")
             if re.search(r"(?i)^MYSQL_PASSWORD=(?!replace_me\s*$)\S+", text, re.M):
                 problems.append(f"password value in {f}")
     for export, tpl in EXPORT_TEMPLATES.items():

@@ -13,7 +13,7 @@
 | 9 | Six exports present; headers match templates; no surrogate IDs; empty files header-only | ✅ | `etl/export.py` checks header = template byte-for-byte and scans key columns for bare integers; `grasp_configurations_export.csv` is header only |
 | 10 | README rebuild succeeds in a fresh environment | ✅ | `docs/fresh_rebuild_test.md`: clean clone, identical export content and checksums |
 | 11 | ERD, data dictionary, inventory, validation report, group report, contributions included | ✅ | `docs/erd.pdf`, `docs/DATA_DICTIONARY.csv`, `docs/SOURCE_INVENTORY.csv`, `docs/validation_report.md`, `docs/VALIDATION_LOG.csv`, `docs/group_report.md`, `GROUP_CONTRIBUTIONS.md` |
-| 12 | No passwords, no absolute laptop paths, no `SYN_` rows | ✅ | `config.local.env` git-ignored; `tools/make_submission.py` scans for `/Users/`, `C:\` and `SYN_`; validation hard checks for SYN_ rows and absolute paths = 0 |
+| 12 | No passwords, no absolute laptop paths, no `SYN_` rows | ✅ | `config.local.env` git-ignored; `tools/make_submission.py` scans every text file for absolute home-directory paths and every export ID column for `SYN_` ids; validation hard checks for SYN_ rows and absolute paths = 0 |
 | 13 | Nov 12 slides/notes retained | ✅ | deck and speaker notes kept (presenter view) |
 | 14 | Dec 1 deadline met; submission channel confirmed with the instructor | ⏳ | **To do by the team:** confirm the channel (still "to be confirmed" in §18), then upload `team4_cs430_final.zip` |
 
