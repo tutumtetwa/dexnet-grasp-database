@@ -1,1 +1,1 @@
-dataset_code,source_object_id,source_grasp_id,global_grasp_key,hand_model_id,stage,stage_order,root_x,root_y,root_z,quat_w,quat_x,quat_y,quat_z,joint_values_json,ingest_run_id
+source_name,source_version,source_object_id,source_grasp_id,gripper_id,stage,root_tx,root_ty,root_tz,root_qw,root_qx,root_qy,root_qz,joint_values_json,source_file_relpath,ingest_run_id
