@@ -1,0 +1,15 @@
+# Never commit dataset files, credentials or local environments
+data/
+*.npy
+*.npz
+*.h5
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+*.zip
+.vercel
+
+# >100 MB exports are committed as .csv.gz (see exports/README.md)
+exports/export_manifest.csv
+.vercel
