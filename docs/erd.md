@@ -10,7 +10,6 @@ erDiagram
     dataset_sources ||--o{ grippers : "dataset_code"
     dataset_sources ||--o{ metric_definitions : "dataset_code"
     dataset_sources ||--o{ scenes : "dataset_code"
-    simulation_protocols ||--o{ metric_definitions : "protocol_code"
 
     objects ||--|| split_assignments : "1:1"
     objects ||--|| team_allocation : "1:1 (our table)"

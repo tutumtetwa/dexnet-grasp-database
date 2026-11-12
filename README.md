@@ -79,7 +79,9 @@ The import takes about one minute. It reads all 153,835 datapoints and keeps the
 
 **Idempotence.** Running the import again records a new run and changes no data row. If a source file's SHA-256 has changed since an earlier run, the import stops; rebuild with `etl.build_db`. The import also fails if any allocated object doesn't load exactly its allocated count.
 
-**Fresh-rebuild test (§18.2).** On a clean machine, follow this README only. The row counts in `docs/validation_report.md`, the checksums in `docs/SOURCE_INVENTORY.csv` and the export headers must all match the committed versions.
+**Fresh-rebuild test (§18.2).** Done on 2026-11-12 from a clean clone: identical export content and checksums (`docs/fresh_rebuild_test.md`).
+
+**Final package (§18).** `python tools/make_submission.py` builds `dist/team4_cs430_final.zip` from the committed files only, with the plain `export_manifest.csv` restored. It refuses to build if the package would contain dataset files, local config, absolute paths or `SYN_` rows, or if any export header differs from its template. The go/no-go status is in `docs/final_checklist.md`.
 
 ## 4. Reading the validation report
 
@@ -96,9 +98,9 @@ The import takes about one minute. It reads all 153,835 datapoints and keeps the
 | `sql/views.sql` | 3 analysis views and 6 export views (exact template columns) |
 | `sql/queries.sql` | contract queries A–H and 12 of our own |
 | `etl/` | `build_db`, `inventory`, `import_dexnet`, `dexnet_parse`, `validate`, `export`, `common` |
-| `tools/` | data-dictionary and hand-joint seed generators |
+| `tools/` | data-dictionary and hand-joint seed generators; `make_submission.py` (final ZIP) |
 | `templates/` | the six `RESEARCH_EXPORT_*_TEMPLATE.csv` header files (§16) |
-| `docs/` | `group_report.md`, ERD, 3NF, decisions, data quality, `SOURCE_INVENTORY.csv`, `DATA_DICTIONARY.csv`, `VALIDATION_LOG.csv`, `validation_report.md`, `rejection_log.csv` |
+| `docs/` | `group_report.md`, `erd.pdf`/`erd.md`, 3NF, decisions, data quality, `SOURCE_INVENTORY.csv`, `DATA_DICTIONARY.csv`, `VALIDATION_LOG.csv`, `validation_report.md`, `rejection_log.csv`, `fresh_rebuild_test.md`, `final_checklist.md` |
 | `exports/` | the six research CSVs (manifest gzipped, see `exports/README.md`) |
 | `allocation/team_4.csv` | the instructor's allocation (unchanged) |
 | `GROUP_CONTRIBUTIONS.md` | who did what, with evidence |

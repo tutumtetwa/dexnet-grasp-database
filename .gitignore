@@ -14,3 +14,4 @@ __pycache__/
 exports/export_manifest.csv
 .vercel
 config.local.env
+dist/
