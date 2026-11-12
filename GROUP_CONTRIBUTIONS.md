@@ -29,5 +29,5 @@ Fill this in as work happens, in your own words, with evidence (commit hash, fil
 | Date | Member | What | Evidence |
 |---|---|---|---|
 | 2026-11-09 | Tutu | Repo scaffold: schema, reference seed, ETL framework, validation, export, queries, docs, tests | (pre-repo) |
-| 2026-11-12 | Tutu | Allocation received (Team 4, Dex-Net 2.1). Dex-Net importer, inventory, queries, docs; full load 76,918/76,918, validation PASS, exports  commits 4c6e1f6, 75b9bd7 |
+| 2026-11-12 | Tutu | Allocation received (Team 4, Dex-Net 2.1). Dex-Net importer, inventory, queries, docs; full load 76,918/76,918, validation PASS, exports | commits 4c6e1f6, 75b9bd7 |
 | 2026-11-12 | Tutu | Aligned schema, IDs, vocabulary and the six export headers with contract v1.1 (Project Instructions §12, §16); data dictionary, validation log, group report | commit 4178bf0 |
