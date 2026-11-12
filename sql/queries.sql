@@ -25,7 +25,7 @@ ORDER BY ds.dataset_code;
 -- ---------------------------------------------------------------------
 -- B. Join dataset, object, gripper and grasp (first 20 rows)
 -- ---------------------------------------------------------------------
-SELECT ds.dataset_name, o.source_object_id, gr.gripper_id, gr.display_name,
+SELECT ds.dataset_name, o.source_object_id, gr.gripper_id, gr.gripper_type,
        g.source_grasp_id, g.pose_representation, g.source_variant AS subset
 FROM grasps g
 JOIN objects o          ON o.object_id = g.object_id
@@ -42,7 +42,7 @@ SET @obj = (SELECT source_object_id FROM objects WHERE dataset_code = 'dexnet21'
             ORDER BY source_object_id LIMIT 1);
 SELECT g.source_grasp_id, p.center_row_px, p.center_col_px, p.depth_m, p.axis_angle_rad,
        p.approach_angle_rad, p.width_px, sc.source_scene_id,
-       ob.source_observation_id, ob.relative_path AS depth_image_file, ob.source_row_index AS depth_image_row
+       ob.source_observation_ref, ob.depth_relpath AS depth_image_file, ob.tensor_row_index AS depth_image_row
 FROM objects o
 JOIN grasps g             ON g.object_id = o.object_id
 JOIN grasp_planar_poses p ON p.grasp_id = g.grasp_id
@@ -54,7 +54,7 @@ ORDER BY g.source_grasp_id;
 -- ---------------------------------------------------------------------
 -- D. Aggregate within ONE named metric (robust epsilon), per subset
 -- ---------------------------------------------------------------------
-SELECT md.metric_name,
+SELECT md.metric_name, md.preferred_direction,
        g.source_variant              AS subset,
        COUNT(DISTINCT gm.grasp_id)   AS n_grasps,
        MIN(gm.value_numeric)         AS min_value,
@@ -65,7 +65,7 @@ JOIN metric_definitions md USING (metric_id)
 JOIN grasps g              USING (grasp_id)
 WHERE md.metric_name = 'dexnet21_robust_epsilon'
   AND gm.value_state = 'present'
-GROUP BY md.metric_name, g.source_variant
+GROUP BY md.metric_name, md.preferred_direction, g.source_variant
 ORDER BY subset;
 
 -- ---------------------------------------------------------------------
@@ -85,16 +85,21 @@ LEFT JOIN object_physical_properties p ON p.object_id = o.object_id
 GROUP BY o.source_object_id
 HAVING n_property_rows <> 3;
 
--- E3. metrics with no documented unit (Dex-Net documents none)
-SELECT metric_name, value_type, unit, direction FROM metric_definitions
-WHERE dataset_code = 'dexnet21' AND unit IS NULL;
+-- E3. metrics whose unit is not documented ('not stated' / 'unknown' as the contract records them)
+SELECT metric_name, unit, preferred_direction FROM metric_definitions
+WHERE dataset_code = 'dexnet21' AND unit IN ('not stated', 'unknown');
+
+-- E5. grasp poses with an unknown frame or unit (counts by value; 'unknown' is the contract's marker)
+SELECT pose_representation, pose_from_frame, pose_to_frame, translation_unit, COUNT(*) AS n_grasps
+FROM grasps
+GROUP BY pose_representation, pose_from_frame, pose_to_frame, translation_unit;
 
 -- E4. observations whose camera frame is undocumented (camera_poses order not in README)
 SELECT COUNT(*) AS observations_with_undocumented_camera_pose_frame
 FROM observations WHERE camera_pose_json IS NOT NULL;
 
 -- ---------------------------------------------------------------------
--- F. Duplicate keys; missing ingest lineage; (BODex != 3 stages: n/a, shown as 0)
+-- F. Duplicate keys; missing ingest lineage; (BODex != 3 stages: contract check, 0 for Dex-Net)
 -- ---------------------------------------------------------------------
 -- F1. duplicate natural keys (should return 0 rows; UNIQUE key also enforces it)
 SELECT o.dataset_code, o.source_object_id, g.source_grasp_id, COUNT(*) AS n
@@ -243,7 +248,7 @@ SELECT g.source_variant AS subset,
        SUM(c.value_numeric = e.value_numeric)  AS identical,
        SUM(c.value_numeric <> e.value_numeric) AS different
 FROM grasp_metrics c
-JOIN metric_definitions dc ON dc.metric_id = c.metric_id AND dc.metric_name = 'dexnet21_grasp_collision_metric'
+JOIN metric_definitions dc ON dc.metric_id = c.metric_id AND dc.metric_name = 'dexnet21_grasp_collision_metrics'
 JOIN grasp_metrics e       ON e.grasp_id = c.grasp_id
 JOIN metric_definitions de ON de.metric_id = e.metric_id AND de.metric_name = 'dexnet21_robust_epsilon'
 JOIN grasps g ON g.grasp_id = c.grasp_id
@@ -260,7 +265,7 @@ GROUP BY g.source_variant ORDER BY subset;
 -- Q11. Full lineage of one grasp: object -> datapoint -> files + checksums -> ingest run.
 SET @gk = (SELECT source_grasp_id FROM grasps ORDER BY grasp_id LIMIT 1);
 SELECT o.source_object_id, g.source_grasp_id, g.source_file_relpath, g.source_row_index,
-       f.sha256 AS hand_poses_sha256, ob.relative_path AS depth_image_file,
+       f.sha256 AS hand_poses_sha256, ob.depth_relpath AS depth_image_file,
        r.ingest_run_id, r.script_name, r.script_version, r.started_at_utc, r.mysql_version
 FROM grasps g
 JOIN objects o       ON o.object_id = g.object_id

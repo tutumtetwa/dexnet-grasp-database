@@ -11,8 +11,8 @@ One **datapoint** = the same row index `i` in the same file number `NNNNN` acros
 | `hand_poses[i]` (6 values) | `grasp_planar_poses` (one column per documented value, units from README) |
 | `grasp_metrics[i]` | `grasp_metrics` row, `dexnet21_robust_epsilon` |
 | `labels[i]` | `grasp_metrics` row, `dexnet21_supervisor_label` (planned by supervisor, NOT success) |
-| `grasp_collision_metrics[i]` | `grasp_metrics` row, `dexnet21_grasp_collision_metric` (undocumented, direction `none`) |
-| `pile_ids[i]` + `pile_id_mappings.json` | `scenes` (`<subset>:pile:<id>`, member keys verbatim), `scene_objects` |
+| `grasp_collision_metrics[i]` | `grasp_metrics` row, `dexnet21_grasp_collision_metrics` (undocumented, direction `none`) |
+| `pile_ids[i]` + `pile_id_mappings.json` | `scenes` (`<subset>:pile_<id>`, member keys verbatim), `scene_objects` |
 | `depth_ims_tf_table[i]`, `traj_ids[i]`, `camera_intrs[i]`, `camera_poses[i]` | `observations` (image referenced by file + row, never copied) |
 | `team_4.csv` row | `team_allocation`, `split_assignments` |
 | every file read | `ingest_run_files` (relative path, SHA-256, size, rows parsed/loaded/rejected) |
@@ -27,7 +27,7 @@ One **datapoint** = the same row index `i` in the same file number `NNNNN` acros
 | `object_physical_properties` | (object_id, source_variant, property_name) | → value, unit, unit_status, value_state | Long form. Each property's NULL reason sits on its own row. |
 | `scenes` | (dataset_code, source_scene_id) | → subset, pile_id, member keys | Pile facts depend on the pile, not on any grasp. Pile ids restart per subset, so the subset is part of the key. |
 | `scene_objects` | (scene_id, object_id) | — | Pure many-to-many between piles and objects. |
-| `observations` | observation_id; UK (scene_id, source_observation_id) | → depth file, row, traj, camera intrinsics and pose | Camera data belongs to the image capture, not the grasp or the object. |
+| `observations` | observation_id; UK (scene_id, source_observation_ref) | → depth file, row, traj, camera intrinsics and pose | Camera data belongs to the image capture, not the grasp or the object. |
 | `grasps` | (object_id, source_grasp_id) | → gripper, subset, file, row, observation | `source_variant` repeats the subset prefix of `source_grasp_id`. That's deliberate: an indexed filter column, written from the same parse. |
 | `grasp_planar_poses` | grasp_id | → 6 planar values | 1:1 with grasps. Kept separate so the shared `grasps` table works for all three pose representations without nullable columns for each. |
 | `grasp_metrics` | (grasp_id, metric_id) | → value, value_state | Each metric's meaning (unit, direction, protocol) depends on metric_id only, and lives in `metric_definitions`. |
@@ -46,5 +46,5 @@ There are three metrics with different meanings: a quality score, a "supervisor 
 ## Merge safety
 
 - Natural keys (`dataset_code`, `source_object_id`, `source_grasp_id`, `source_scene_id`) are globally unique across all teams. `AUTO_INCREMENT` ids never appear in exports.
-- Team 1 and Team 4 share piles. Both teams derive the same `source_scene_id` (`<subset>:pile:<id>`) from the same source files, so pile rows merge cleanly.
+- Team 1 and Team 4 share piles. Both teams derive the same `source_scene_id` (`<subset>:pile_<id>`) from the same source files, so pile rows merge cleanly.
 - Controlled values are CHECK-constrained and case-sensitive (utf8mb4_bin).

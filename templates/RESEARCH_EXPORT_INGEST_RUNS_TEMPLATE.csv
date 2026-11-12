@@ -1,0 +1,1 @@
+ingest_run_id,script_name,script_version,started_at_utc,finished_at_utc,mysql_version,source_file_relpath,source_file_sha256,source_file_bytes,rows_parsed,rows_loaded,rows_rejected,validation_summary

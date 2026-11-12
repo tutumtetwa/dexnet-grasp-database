@@ -1,33 +1,23 @@
 # Data dictionary (Team 4, Dex-Net 2.1)
 
-All tables are InnoDB with utf8mb4 and binary (case-sensitive) collation. "Internal" ids are AUTO_INCREMENT and never exported. Row counts are from the reference run.
+The full, column-by-column dictionary is **`docs/DATA_DICTIONARY.csv`**. It has 190 columns across 22 tables, with type, nullability, key, foreign-key target and description. `python tools/gen_data_dictionary.py` generates it from the live schema and the comments in `sql/schema.sql`.
 
-## Reference tables (fixed seed rows, shared by all teams)
+Summary of the tables Team 4 fills (row counts from the reference run):
 
-| Table | Columns |
-|---|---|
-| `dataset_sources` | `dataset_code` PK (`acronym`/`dexnet21`/`bodex`), name, version, homepage, citation, licence note |
-| `grippers` | `gripper_id` PK (`yumi_5cm` for us), dataset, kind (`parallel_jaw`/`dexterous_hand`), display name |
-| `hand_models`, `hand_joints` | BODex hands only (empty in use for Team 4) |
-| `simulation_protocols` | `dexnet21_supervisor`: pybullet heaps + Dex-Net 2.0 supervisor, eps subsets |
-| `metric_definitions` | `dexnet21_robust_epsilon` (continuous, higher is better), `dexnet21_supervisor_label` (binary, direction none: planned ≠ success), `dexnet21_grasp_collision_metric` (continuous, direction none, undocumented) |
-| `validity_checks` | `load_pose_finite`, `load_planar_params_complete` apply to Dex-Net |
+| Table | Rows | One row per | Key columns |
+|---|---:|---|---|
+| `objects` | 729 | allocated object | UK (`dataset_code`, `source_object_id` = `grasped_obj_keys` value, verbatim) |
+| `team_allocation` | 729 | object (team table) | `est_datapoints` = the instructor's exact count |
+| `split_assignments` | 729 | object | `split`, `split_origin` = `primary_object_split_v1`; `source_official_split` NULL |
+| `object_physical_properties` | 2,187 | object × `''` variant × {mass, density, friction} | all NULL, `not_provided_by_source`, `not_stated_in_source` |
+| `asset_files` | 1,564 | source file (archive, inner zips, README, configs, tensors) | kind, original location, relative path, SHA-256, size, `available` |
+| `scenes` | 20,620 | pile per subset | `source_scene_id` = `<subset>:pile_<id>`, kind `dexnet21_pile` |
+| `scene_objects` | 37,532 | (pile, our object grasped in it) | `membership_basis` = `grasped_in_datapoint` |
+| `observations` | 76,918 | datapoint | `source_observation_ref` = `<subset>:<NNNNN>:<row>`, tensor file/row, `traj_id`, camera `dexnet21_rendered`, depth asset |
+| `grasps` | 76,918 | datapoint grasp | `source_grasp_id` (= observation ref), `yumi_5cm`, `planar_image`, frames/unit, `pose_params_json`, `observation_id` |
+| `grasp_planar_poses` | 76,918 | grasp (team table) | `center_row_px`, `center_col_px`, `depth_m`, `axis_angle_rad`, `approach_angle_rad`, `width_px` |
+| `grasp_metrics` | 230,754 | grasp × metric (long form) | `value_numeric` (float32 widened to DOUBLE exactly), `value_state` |
+| `grasp_validity_flags` | 153,836 | grasp × check | `passed`, `detail`; `scene_id`/`source_value` NULL for load-time checks |
+| `ingest_runs` / `ingest_run_files` | 1 per run / 1,564 per run | run / file read | UUIDv4, git version, UTC times, counts; path, SHA-256, size |
 
-## Data tables
-
-| Table | Rows | Columns |
-|---|---:|---|
-| `objects` | 729 | `object_id` internal · `dataset_code` + `source_object_id` UK (the `grasped_obj_keys` string, verbatim) |
-| `team_allocation` | 729 | `object_id` PK · team · unit_type · `est_datapoints` (exact) · priority_rank · tier · source_file · mesh_reference · category_note · note |
-| `split_assignments` | 729 | `split` (`train`/`val`/`test`) · `split_origin` = `primary_object_split_v1` · `source_official_split` (NULL: Dex-Net has none) |
-| `object_physical_properties` | 2,187 | object × `none` variant × {mass, density, friction}: value NULL, unit NULL, `not_stated_in_source`, `not_provided_by_source` |
-| `scenes` | 20,620 | `source_scene_id` = `<subset>:pile:<id>` · `scene_kind` = `pybullet_heap` · `source_subset` · `source_pile_id` · `source_member_keys` (all heap objects, any team, verbatim) |
-| `scene_objects` | 37,532 | (scene, object) for our objects in each heap |
-| `observations` | 76,918 | `source_observation_id` = the datapoint id · `modality` = `depth_image_tf_32x32` · `relative_path` (depth tensor file) · `source_row_index` · `source_traj_id` · `camera_intrinsics_json` (4 values) · `camera_pose_json` (7 values, frame undocumented) |
-| `grasps` | 76,918 | `source_grasp_id` = `<subset>:<NNNNN>:<row>` (row 0-based) · `gripper_id` = `yumi_5cm` · `pose_representation` = `planar_image` · `source_variant` = subset · `source_file_relpath` (hand_poses file) · `source_row_index` · `observation_id` |
-| `grasp_planar_poses` | 76,918 | `center_row_px`, `center_col_px` (pixels) · `depth_m` (metres from camera) · `axis_angle_rad` (from image x-axis) · `approach_angle_rad` (vs optical axis) · `width_px` (projected 5 cm gripper) |
-| `grasp_metrics` | 230,754 | long form: grasp × metric · `value_numeric` (float32 source widened to DOUBLE, never rounded) · `value_state` |
-| `grasp_validity_flags` | 153,836 | grasp × check · `passed` · `detail` |
-| `grasp_configurations` | 0 | BODex only |
-| `ingest_runs` | 1 per run | UUIDv4 · script name/version (git commit) · UTC start/finish · MySQL version · status · rows parsed/loaded/rejected · validation summary JSON |
-| `ingest_run_files` | ~1,550 per run | relative path · SHA-256 · size · rows parsed/loaded/rejected · reject reason |
+Reference tables (`dataset_sources`, `grippers`, `hand_models`, `hand_joints`, `metric_definitions`, `simulation_protocols`, `validity_checks`) hold the contract's rows exactly. `grasp_configurations` is BODex-only and empty here.

@@ -18,7 +18,8 @@ erDiagram
     objects ||--o{ grasps : "object_id"
     grippers ||--o{ grasps : "yumi_5cm"
 
-    scenes ||--o{ scene_objects : "pile members (ours)"
+    scenes ||--o{ scene_objects : "grasped_in_datapoint"
+    asset_files ||--o{ observations : "depth tensor"
     objects ||--o{ scene_objects : ""
     scenes ||--o{ observations : "depth image per datapoint"
     observations ||--|| grasps : "same datapoint"
@@ -39,26 +40,34 @@ erDiagram
     }
     scenes {
         bigint scene_id PK "internal"
-        varchar source_scene_id "UK, subset:pile:id"
-        varchar source_subset "eps_10/50/90"
+        varchar source_scene_id "UK, dexnet_2.1_eps_10:pile_42"
+        varchar scene_kind "dexnet21_pile"
+        varchar source_subset "dexnet_2.1_eps_10/50/90"
         int source_pile_id
         text source_member_keys "pile_id_mappings.json"
     }
     observations {
         bigint observation_id PK "internal"
         bigint scene_id FK
-        varchar source_observation_id "subset:NNNNN:row"
-        varchar relative_path "depth_ims_tf_table_NNNNN.npz"
-        int source_traj_id
-        varchar camera_intrinsics_json
-        varchar camera_pose_json
+        varchar source_observation_ref "UK, dexnet_2.1_eps_10:00002:478"
+        int tensor_file_number
+        int tensor_row_index
+        int traj_id
+        varchar camera "dexnet21_rendered"
+        bigint depth_asset_file_id FK
+        json camera_intrinsics_json
+        json camera_pose_json
     }
     grasps {
         bigint grasp_id PK "internal"
         bigint object_id FK "UK1"
-        varchar source_grasp_id "UK1, subset:NNNNN:row"
+        varchar source_grasp_id "UK1, dexnet_2.1_eps_10:00002:478"
         varchar gripper_id FK "yumi_5cm"
         varchar pose_representation "planar_image"
+        varchar pose_from_frame "gripper"
+        varchar pose_to_frame "depth_image"
+        varchar translation_unit "px"
+        text pose_params_json
         varchar source_variant "subset"
         varchar source_file_relpath "hand_poses_NNNNN.npz"
         int source_row_index "0-based"

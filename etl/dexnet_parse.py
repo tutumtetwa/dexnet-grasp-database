@@ -1,7 +1,8 @@
 """Pure parsing and validity checks for Dex-Net 2.1 tensors (no database code).
 
-Archive layout (README.txt inside dexnet_2.1.zip):
-    dexnet_2.1_<subset>/tensors/<attribute>_<NNNNN>.npz      subset in eps_10/eps_50/eps_90
+Archive layout (README.txt inside dexnet_2.1.zip; contract §12.3/§12.7):
+    <subset>/tensors/<attribute>_<NNNNN>.npz
+    subset = dexnet_2.1_eps_10 | dexnet_2.1_eps_50 | dexnet_2.1_eps_90
 Each .npz holds one array 'arr_0'. The same file number and row index across
 attributes is one datapoint. Files hold 1,000 datapoints except the last.
 
@@ -16,7 +17,7 @@ from pathlib import Path
 
 import numpy as np
 
-SUBSETS = ("eps_10", "eps_50", "eps_90")
+SUBSETS = ("dexnet_2.1_eps_10", "dexnet_2.1_eps_50", "dexnet_2.1_eps_90")
 
 # Attributes the importer reads row by row (all must have the same length).
 ROW_ATTRS = ("grasped_obj_keys", "hand_poses", "labels", "grasp_metrics",
@@ -31,7 +32,7 @@ PLANAR_COLS = ("center_row_px", "center_col_px", "depth_m", "axis_angle_rad",
 METRICS = {
     "dexnet21_robust_epsilon": "grasp_metrics",
     "dexnet21_supervisor_label": "labels",
-    "dexnet21_grasp_collision_metric": "grasp_collision_metrics",
+    "dexnet21_grasp_collision_metrics": "grasp_collision_metrics",
 }
 
 
@@ -40,7 +41,7 @@ class DexnetFileError(Exception):
 
 
 def subset_dir(root: Path, subset: str) -> Path:
-    return Path(root) / f"dexnet_2.1_{subset}"
+    return Path(root) / subset
 
 
 def tensor_path(root: Path, subset: str, attr: str, num: int) -> Path:
@@ -58,7 +59,8 @@ def file_numbers(root: Path, subset: str) -> list[int]:
 
 
 def source_grasp_id(subset: str, num: int, row: int) -> str:
-    """Contract format <subset>:<file_number>:<row>; file number keeps five digits, row 0-based."""
+    """Contract §12.3: <subset>:<file_number>:<row_index>, e.g. dexnet_2.1_eps_10:00002:478.
+    Also the observation's source_observation_ref (§12.7)."""
     if subset not in SUBSETS:
         raise ValueError(f"unknown subset {subset!r}")
     if not 0 <= num <= 99999 or row < 0:
@@ -67,8 +69,8 @@ def source_grasp_id(subset: str, num: int, row: int) -> str:
 
 
 def source_scene_id(subset: str, pile_id: int) -> str:
-    """Pile ids restart in every subset, so the subset is part of the key."""
-    return f"{subset}:pile:{int(pile_id)}"
+    """Contract §12.7: <subset>:pile_<pile_id>, e.g. dexnet_2.1_eps_10:pile_42 (pile ids restart per subset)."""
+    return f"{subset}:pile_{int(pile_id)}"
 
 
 def load_array(path: Path) -> np.ndarray:
@@ -129,6 +131,11 @@ def load_pile_mappings(root: Path, subset: str) -> dict[int, str]:
             raise DexnetFileError(f"{subset}: pile id {pid} maps to two member lists")
         out[pid] = members
     return out
+
+
+def pose_params_json(row: np.ndarray) -> str:
+    """The six hand_poses values as JSON with their documented meaning and unit in each key."""
+    return json.dumps({k: float(v) for k, v in zip(PLANAR_COLS, row)})
 
 
 def row_json(row: np.ndarray) -> str:

@@ -32,6 +32,7 @@ COUNTS = [
     ("ingest_runs", "SELECT COUNT(*) FROM ingest_runs"),
     ("ingest_run_files", "SELECT COUNT(*) FROM ingest_run_files"),
 ]
+VALIDATION_LOG = REPO_ROOT / "docs" / "VALIDATION_LOG.csv"
 
 DATA_TABLES = ["objects", "team_allocation", "split_assignments", "object_physical_properties", "scenes",
                "scene_objects", "observations", "grasps", "grasp_planar_poses", "grasp_metrics",
@@ -48,8 +49,19 @@ HARD_CHECKS = [
      "SELECT COUNT(*) FROM objects o LEFT JOIN team_allocation ta USING (object_id) WHERE ta.object_id IS NULL"),
     ("duplicate grasp natural keys",
      "SELECT COUNT(*) FROM (SELECT object_id, source_grasp_id FROM grasps GROUP BY 1,2 HAVING COUNT(*)>1) d"),
-    ("source_grasp_id not in <subset>:<NNNNN>:<row> form",
-     "SELECT COUNT(*) FROM grasps WHERE NOT REGEXP_LIKE(source_grasp_id, '^eps_(10|50|90):[0-9]{5}:(0|[1-9][0-9]*)$', 'c')"),
+    ("source_grasp_id not in <subset>:<NNNNN>:<row> form (contract §12.3)",
+     "SELECT COUNT(*) FROM grasps WHERE NOT REGEXP_LIKE(source_grasp_id,"
+     " '^dexnet_2[.]1_eps_(10|50|90):[0-9]{5}:(0|[1-9][0-9]*)$', 'c')"),
+    ("source_scene_id not in <subset>:pile_<id> form (contract §12.7)",
+     "SELECT COUNT(*) FROM scenes WHERE NOT REGEXP_LIKE(source_scene_id, '^dexnet_2[.]1_eps_(10|50|90):pile_[0-9]+$', 'c')"),
+    ("observation ref differs from its grasp id or tensor position",
+     "SELECT COUNT(*) FROM grasps g JOIN observations ob USING (observation_id) WHERE ob.source_observation_ref <> g.source_grasp_id"
+     " OR ob.source_observation_ref <> CONCAT(ob.source_subset, ':', LPAD(ob.tensor_file_number, 5, '0'), ':', ob.tensor_row_index)"),
+    ("controlled values outside the contract (gripper, pose, frames, scene kind, basis, camera)",
+     "SELECT (SELECT COUNT(*) FROM grasps WHERE gripper_id <> 'yumi_5cm' OR pose_representation <> 'planar_image')"
+     " + (SELECT COUNT(*) FROM scenes WHERE scene_kind <> 'dexnet21_pile')"
+     " + (SELECT COUNT(*) FROM scene_objects WHERE membership_basis <> 'grasped_in_datapoint')"
+     " + (SELECT COUNT(*) FROM observations WHERE camera <> 'dexnet21_rendered')"),
     ("grasps without exactly 3 Dex-Net metric rows",
      "SELECT COUNT(*) FROM (SELECT g.grasp_id FROM grasps g LEFT JOIN grasp_metrics m USING (grasp_id)"
      " GROUP BY g.grasp_id HAVING COUNT(m.metric_id) <> 3) d"),
@@ -77,7 +89,11 @@ HARD_CHECKS = [
      "SELECT COUNT(*) FROM (SELECT o.object_id FROM objects o LEFT JOIN object_physical_properties p USING (object_id)"
      " GROUP BY o.object_id HAVING COUNT(p.property_name) <> 3) d"),
     ("invented physical-property values (Dex-Net provides none)",
-     "SELECT COUNT(*) FROM object_physical_properties WHERE value_numeric IS NOT NULL OR unit IS NOT NULL"),
+     "SELECT COUNT(*) FROM object_physical_properties WHERE value IS NOT NULL OR value_json IS NOT NULL OR unit IS NOT NULL"
+     " OR value_state <> 'not_provided_by_source' OR source_variant_id <> ''"),
+    ("observations whose depth tensor is not a recorded asset",
+     "SELECT COUNT(*) FROM observations ob LEFT JOIN asset_files af ON af.asset_file_id = ob.depth_asset_file_id"
+     " WHERE af.asset_file_id IS NULL OR af.relative_path <> ob.depth_relpath"),
     ("grasp source files not recorded in ingest_run_files",
      "SELECT COUNT(DISTINCT g.source_file_relpath) FROM grasps g WHERE NOT EXISTS"
      " (SELECT 1 FROM ingest_run_files f WHERE f.relative_path = g.source_file_relpath)"),
@@ -92,7 +108,7 @@ HARD_CHECKS = [
     ("absolute paths stored",
      "SELECT (SELECT COUNT(*) FROM grasps WHERE source_file_relpath LIKE '/%' OR source_file_relpath LIKE '_:%')"
      " + (SELECT COUNT(*) FROM ingest_run_files WHERE relative_path LIKE '/%' OR relative_path LIKE '_:%')"
-     " + (SELECT COUNT(*) FROM observations WHERE relative_path LIKE '/%' OR relative_path LIKE '_:%')"),
+     " + (SELECT COUNT(*) FROM observations WHERE depth_relpath LIKE '/%' OR depth_relpath LIKE '_:%')"),
 ]
 
 # Dataset-level observations (reported, never "fixed"): (name, SQL returning rows)
@@ -104,7 +120,7 @@ DATASET_CHECKS = [
      " AND de.metric_name='dexnet21_robust_epsilon' GROUP BY 1,2 ORDER BY 1,2"),
     ("Undocumented collision metric equal to robust epsilon",
      "SELECT (c.value_numeric = e.value_numeric) AS equal, COUNT(*)"
-     " FROM grasp_metrics c JOIN metric_definitions dc ON dc.metric_id = c.metric_id AND dc.metric_name='dexnet21_grasp_collision_metric'"
+     " FROM grasp_metrics c JOIN metric_definitions dc ON dc.metric_id = c.metric_id AND dc.metric_name='dexnet21_grasp_collision_metrics'"
      " JOIN grasp_metrics e ON e.grasp_id = c.grasp_id JOIN metric_definitions de ON de.metric_id = e.metric_id"
      " AND de.metric_name='dexnet21_robust_epsilon' GROUP BY 1 ORDER BY 1"),
     ("Object key length (keys are verbatim; 31-char hex keys look like a dropped leading zero)",
@@ -114,7 +130,8 @@ DATASET_CHECKS = [
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--report", type=Path, default=REPO_ROOT / "validation_report.md")
+    ap.add_argument("--report", type=Path, default=REPO_ROOT / "docs" / "validation_report.md")
+    ap.add_argument("--log", type=Path, default=VALIDATION_LOG)
     args = ap.parse_args(argv)
     conn = connect()
     with conn.cursor() as cur:
@@ -190,7 +207,29 @@ def main(argv=None) -> int:
           "- The collision metric is undocumented, so it is stored under its own name with direction `none` and is never used as a validity flag.",
           "- Dex-Net has no per-object mass/density/friction: every object has 3 NULL rows with `not_provided_by_source`.",
           "- Details and decisions: docs/data_quality.md, docs/decisions.md.", ""]
+    args.report.parent.mkdir(parents=True, exist_ok=True)
     args.report.write_text("\n".join(L))
+    import csv as _csv
+    stamp = utcnow().isoformat(timespec="seconds") + "Z"
+    latest_run = runs[-1][0] if runs else ""
+    with open(args.log, "w", newline="", encoding="utf-8") as f:
+        w = _csv.writer(f, lineterminator="\n")
+        w.writerow(["checked_at_utc", "ingest_run_id", "stage", "check", "expected", "observed", "result"])
+        for r in runs:
+            w.writerow([stamp, r[0], "import", "rows_parsed (archive datapoints)", "", r[4], "info"])
+            w.writerow([stamp, r[0], "import", "rows_loaded (allocated datapoints)", allocated, r[5],
+                        "pass" if r[5] == allocated else "FAIL"])
+            w.writerow([stamp, r[0], "import", "rows_rejected", 0, r[6], "pass" if r[6] == 0 else "review"])
+        for k, v in counts.items():
+            w.writerow([stamp, latest_run, "load", f"row count {k}", "", v, "info"])
+        for k, v in hard.items():
+            w.writerow([stamp, latest_run, "integrity", k, 0, v, "pass" if v == 0 else "FAIL"])
+        for c, n, p_, f_ in flags:
+            w.writerow([stamp, latest_run, "validity_flag", c, n, int(p_), "pass" if int(f_) == 0 else "flagged"])
+        for name, cols, rows in dataset:
+            for r in rows:
+                w.writerow([stamp, latest_run, "dataset_level", f"{name} | " + ", ".join(f"{c}={v}" for c, v in zip(cols, r[:-1])),
+                            "", r[-1], "info"])
 
     with conn.cursor() as cur:
         cur.execute("SELECT ingest_run_id FROM ingest_runs ORDER BY started_at_utc DESC LIMIT 1")
@@ -200,6 +239,7 @@ def main(argv=None) -> int:
                         " '$.validation', CAST(%s AS JSON)) WHERE ingest_run_id=%s",
                         (json.dumps({"pass": ok, "hard_checks": hard}), latest[0]))
     conn.commit()
+    conn.close()
     print(f"validation {'PASS' if ok else 'FAIL'} -> {args.report}")
     for k, v in hard.items():
         if v:

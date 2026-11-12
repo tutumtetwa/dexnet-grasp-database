@@ -24,7 +24,7 @@ ALLOC_HEADER = ["team", "team_size", "dataset", "unit_type", "source_object_id",
 
 def write_subset(root: Path, subset: str, files: list[list[str]], rng: np.random.Generator, pile_of=None):
     """files: one list of object keys per tensor file. Writes all attributes, aligned by row."""
-    t = root / f"dexnet_2.1_{subset}" / "tensors"
+    t = root / subset / "tensors"
     t.mkdir(parents=True, exist_ok=True)
     piles = {}
     for num, keys in enumerate(files):
@@ -46,8 +46,8 @@ def write_subset(root: Path, subset: str, files: list[list[str]], rng: np.random
         for attr, arr in arrays.items():
             np.savez_compressed(t / f"{attr}_{num:05d}.npz", arr)
     mapping = {"_".join(sorted(ks)): pid for pid, ks in piles.items()}
-    (root / f"dexnet_2.1_{subset}" / "pile_id_mappings.json").write_text(json.dumps(mapping))
-    (root / f"dexnet_2.1_{subset}" / "config.json").write_text(json.dumps({"friction_coef": 0.5}))
+    (root / subset / "pile_id_mappings.json").write_text(json.dumps(mapping))
+    (root / subset / "config.json").write_text(json.dumps({"friction_coef": 0.5}))
 
 
 def write_allocation(path: Path, counts: dict[str, int], splits: dict[str, str]):
@@ -63,29 +63,30 @@ def write_allocation(path: Path, counts: dict[str, int], splits: dict[str, str])
 
 # ---------------------------------------------------------------- unit tests
 def test_source_ids():
-    assert dp.source_grasp_id("eps_10", 2, 478) == "eps_10:00002:478"
-    assert dp.source_scene_id("eps_90", 17) == "eps_90:pile:17"
+    # contract §12.3 / §12.7 examples, verbatim
+    assert dp.source_grasp_id("dexnet_2.1_eps_10", 2, 478) == "dexnet_2.1_eps_10:00002:478"
+    assert dp.source_scene_id("dexnet_2.1_eps_10", 42) == "dexnet_2.1_eps_10:pile_42"
     with pytest.raises(ValueError):
-        dp.source_grasp_id("eps_20", 0, 0)
+        dp.source_grasp_id("eps_10", 0, 0)
     with pytest.raises(ValueError):
-        dp.source_grasp_id("eps_10", 0, -1)
+        dp.source_grasp_id("dexnet_2.1_eps_10", 0, -1)
 
 
 def test_load_group_aligned(tmp_path):
     rng = np.random.default_rng(0)
-    write_subset(tmp_path, "eps_10", [["SYN_a", "SYN_b", "SYN_a"]], rng)
-    assert dp.file_numbers(tmp_path, "eps_10") == [0]
-    g = dp.load_group(tmp_path, "eps_10", 0)
+    write_subset(tmp_path, "dexnet_2.1_eps_10", [["SYN_a", "SYN_b", "SYN_a"]], rng)
+    assert dp.file_numbers(tmp_path, "dexnet_2.1_eps_10") == [0]
+    g = dp.load_group(tmp_path, "dexnet_2.1_eps_10", 0)
     assert g.n == 3 and g.keys == ["SYN_a", "SYN_b", "SYN_a"]
     assert g.arrays["hand_poses"].shape == (3, 6)
 
 
 def test_misaligned_files_rejected(tmp_path):
     rng = np.random.default_rng(1)
-    write_subset(tmp_path, "eps_10", [["SYN_a", "SYN_b"]], rng)
+    write_subset(tmp_path, "dexnet_2.1_eps_10", [["SYN_a", "SYN_b"]], rng)
     np.savez_compressed(tmp_path / "dexnet_2.1_eps_10/tensors/labels_00000.npz", np.zeros(5, np.uint32))
     with pytest.raises(dp.DexnetFileError, match="row counts differ"):
-        dp.load_group(tmp_path, "eps_10", 0)
+        dp.load_group(tmp_path, "dexnet_2.1_eps_10", 0)
 
 
 def test_pickled_npz_refused(tmp_path):
@@ -110,8 +111,8 @@ def test_row_json_exact():
 
 def test_pile_mappings(tmp_path):
     rng = np.random.default_rng(2)
-    write_subset(tmp_path, "eps_50", [["SYN_a", "SYN_b"]], rng, pile_of=lambda k: 7)
-    assert dp.load_pile_mappings(tmp_path, "eps_50") == {7: "SYN_a_SYN_b"}
+    write_subset(tmp_path, "dexnet_2.1_eps_50", [["SYN_a", "SYN_b"]], rng, pile_of=lambda k: 7)
+    assert dp.load_pile_mappings(tmp_path, "dexnet_2.1_eps_50") == {7: "SYN_a_SYN_b"}
 
 
 # ---------------------------------------------------------------- end to end
@@ -129,9 +130,9 @@ def test_end_to_end_idempotent(tmp_path, monkeypatch):
     data = tmp_path / "data"
     pile = lambda k: {"SYN_a": 1, "SYN_b": 1, "SYN_x": 2}.get(k, 3)
     # SYN_x belongs to the "other" Dex-Net team and must be skipped.
-    write_subset(data, "eps_10", [["SYN_a", "SYN_x", "SYN_b"], ["SYN_a"]], rng, pile)
-    write_subset(data, "eps_50", [["SYN_x", "SYN_c"]], rng, pile)
-    write_subset(data, "eps_90", [["SYN_c", "SYN_a"]], rng, pile)
+    write_subset(data, "dexnet_2.1_eps_10", [["SYN_a", "SYN_x", "SYN_b"], ["SYN_a"]], rng, pile)
+    write_subset(data, "dexnet_2.1_eps_50", [["SYN_x", "SYN_c"]], rng, pile)
+    write_subset(data, "dexnet_2.1_eps_90", [["SYN_c", "SYN_a"]], rng, pile)
     alloc = tmp_path / "team_4.csv"
     write_allocation(alloc, {"SYN_a": 3, "SYN_b": 1, "SYN_c": 2}, {"SYN_a": "train", "SYN_b": "val", "SYN_c": "test"})
 
@@ -147,17 +148,21 @@ def test_end_to_end_idempotent(tmp_path, monkeypatch):
         conn.commit()
         return out
 
-    args = ["--data-root", str(data), "--allocation", str(alloc)]
+    args = ["--data-root", str(data), "--allocation", str(alloc), "--rejection-log", str(tmp_path / "rej.csv")]
     assert import_dexnet.main(args) == 0
     first = counts()
     assert first["grasps"] == 6 and first["grasp_planar_poses"] == 6 and first["observations"] == 6
     assert first["grasp_metrics"] == 18 and first["grasp_validity_flags"] == 12
     assert first["object_physical_properties"] == 9 and first["objects"] == 3
     with conn.cursor() as cur:
-        cur.execute("SELECT COUNT(*) FROM grasps WHERE source_grasp_id LIKE 'eps_10:00000:1'")  # SYN_x row
+        cur.execute("SELECT COUNT(*) FROM grasps WHERE source_grasp_id = 'dexnet_2.1_eps_10:00000:1'")  # SYN_x row
         assert cur.fetchone()[0] == 0
         cur.execute("SELECT source_grasp_id FROM grasps ORDER BY source_grasp_id LIMIT 1")
-        assert cur.fetchone()[0] == "eps_10:00000:0"
+        assert cur.fetchone()[0] == "dexnet_2.1_eps_10:00000:0"
+        cur.execute("SELECT DISTINCT source_scene_id FROM scenes ORDER BY 1")
+        assert [r[0] for r in cur.fetchall()][:1] == ["dexnet_2.1_eps_10:pile_1"]
+        cur.execute("SELECT COUNT(*) FROM object_physical_properties WHERE source_variant_id = ''")
+        assert cur.fetchone()[0] == 9
     conn.commit()
 
     assert import_dexnet.main(args) == 0               # rerun: nothing duplicated
@@ -167,7 +172,7 @@ def test_end_to_end_idempotent(tmp_path, monkeypatch):
     assert second["ingest_runs"] == first["ingest_runs"] + 1
 
     # The only hard failure must be the guard that catches our SYN_ fixtures.
-    assert validate.main(["--report", str(tmp_path / "v.md")]) == 1
+    assert validate.main(["--report", str(tmp_path / "v.md"), "--log", str(tmp_path / "log.csv")]) == 1
     fails = [l for l in (tmp_path / "v.md").read_text().splitlines() if l.startswith("|") and "**FAIL**" in l]
     assert len(fails) == 1 and "SYN_" in fails[0]
 
@@ -177,6 +182,25 @@ def test_end_to_end_idempotent(tmp_path, monkeypatch):
     assert len(rows("grasp_configurations_export.csv")) == 1          # header only for Dex-Net
     assert len(rows("export_manifest.csv")) == 1 + 18
     assert len(rows("scene_links_export.csv")) > 1
+    from etl.export import EXPORTS, template_header_line
+    for name, (_, tpl, _) in EXPORTS.items():                          # headers byte-identical to templates
+        assert (out / name).read_text().splitlines()[0] == template_header_line(tpl)
+    man = list(csv.DictReader(open(out / "export_manifest.csv")))
+    assert {r["metric_name"] for r in man} == {"dexnet21_robust_epsilon", "dexnet21_supervisor_label",
+                                               "dexnet21_grasp_collision_metrics"}
+    assert all(r["source_observation_ref"] == r["source_grasp_id"] for r in man)
+    assert {r["metric_direction"] for r in man} == {"higher", "binary", "none"}
+
+    # every statement in sql/queries.sql runs on the loaded test database
+    import re
+    from etl.common import REPO_ROOT
+    sql = re.sub(r"\bgrasp_db\b", "grasp_db_test", (REPO_ROOT / "sql" / "queries.sql").read_text())
+    with conn.cursor() as cur:
+        for stmt in build_db.split_sql(sql):
+            cur.execute(stmt)
+            cur.fetchall()
+    conn.commit()
+    conn.close()          # release metadata locks so the next test can drop the test DB
 
 
 @e2e
@@ -191,4 +215,5 @@ def test_allocated_object_missing_fails(tmp_path, monkeypatch):
     alloc = tmp_path / "team_4.csv"
     write_allocation(alloc, {"SYN_a": 3, "SYN_missing": 5}, {"SYN_a": "train", "SYN_missing": "test"})
     with pytest.raises(SystemExit, match="did not load exactly"):
-        import_dexnet.main(["--data-root", str(data), "--allocation", str(alloc)])
+        import_dexnet.main(["--data-root", str(data), "--allocation", str(alloc),
+                            "--rejection-log", str(tmp_path / "rej.csv")])

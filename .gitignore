@@ -13,3 +13,4 @@ __pycache__/
 # >100 MB exports are committed as .csv.gz (see exports/README.md)
 exports/export_manifest.csv
 .vercel
+config.local.env

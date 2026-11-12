@@ -1,20 +1,29 @@
-# Design decisions (Team 4, Dex-Net 2.1)
+# Decisions (Team 4, Dex-Net 2.1)
 
-The contract v1.1 document and the six export templates were not available to us, so the team decided each open point below and applied it consistently. If the instructor's contract or templates say otherwise, the "change point" column names the one place to edit.
+## Fixed by the contract (Project Instructions §12, §16) and implemented as written
 
-| # | Topic | Decision | Why | Change point |
-|---|---|---|---|---|
-| 1 | Grasp key | `source_grasp_id = <subset>:<NNNNN>:<row>` (e.g. `eps_50:00012:417`), row 0-based, file number 5 digits | Lecture slide 12 format, verbatim | `etl/dexnet_parse.py::source_grasp_id` |
-| 2 | Export columns | Our draft headers (25/14/9/10/13/16 columns, the lecture's counts), natural keys only | No templates were provided. The counts match the lecture. | Drop templates into `templates/`. `etl/export.py` then uses their headers and fails loudly on any missing column. |
-| 3 | Planar pose storage | Separate 1:1 table `grasp_planar_poses`, one column per documented `hand_poses` value, units from the source README | Keeps the three pose representations apart; never converted | `sql/schema.sql` |
-| 4 | Collision metric | `dexnet21_grasp_collision_metric`, continuous, no unit, direction `none` | Undocumented in the source README; the lecture says direction `none` and not a validity flag | `sql/seed_reference.sql` |
-| 5 | Scenes | One scene per pile per subset: `<subset>:pile:<pile_id>`, kind `pybullet_heap`, member keys verbatim from `pile_id_mappings.json`. `scene_objects` and `scene_links_export.csv` list only our allocated objects. | Pile ids restart per subset. Team 1 derives the same ids, so piles merge. | `etl/import_dexnet.py` |
-| 6 | Observations | One per datapoint (`depth_image_tf_32x32`), referencing the depth tensor file and row. Camera intrinsics and pose stored verbatim as JSON. | No large raw media; camera frame is undocumented | `etl/import_dexnet.py` |
-| 7 | Property variant | One variant named `none` per object, so 3 NULL rows (`mass`, `density`, `friction`) per object | Dex-Net objects have no scales or variants; NULL policy requires the rows | `etl/import_dexnet.py::NO_VARIANT` |
-| 8 | Supervisor label | Metric `dexnet21_supervisor_label`, binary, direction `none` | "Planned by the supervisor" is not a quality ranking or success (lecture slide 5) | `sql/seed_reference.sql` |
-| 9 | Proof of 100% load | `team_allocation` stores the instructor's exact per-object counts. Import and validation fail unless every object matches. | Turns "we loaded everything" into a checkable fact | `sql/schema.sql`, `etl/validate.py` |
-| 10 | Large export | `export_manifest.csv` (102 MB) is committed as a byte-identical `.csv.gz` | GitHub rejects files over 100 MB | Put the plain CSV in the course ZIP (`gunzip -k`) |
-| 11 | Rerun semantics | Rerun = new run row, no data row touched. A changed file SHA-256 stops the import; rebuild from scratch. | Lecture slide 17 | `etl/import_dexnet.py` |
-| 12 | Depth tensors | Checksummed and recorded in `ingest_run_files` (rows 0 = referenced, not parsed) | Provenance for every file an observation points to | `etl/import_dexnet.py` |
-| 13 | Physical-property units | `unit` NULL, `unit_status = not_stated_in_source` | No values exist, so no units | — |
-| 14 | BODex/ACRONYM seed rows | Kept the names the lecture states, so all eight team databases share reference rows | Merge compatibility | `sql/seed_reference.sql` |
+| Topic | Contract rule | Where |
+|---|---|---|
+| Grasp key | `<subset>:<file_number>:<row_index>`, e.g. `dexnet_2.1_eps_10:00002:478` (5-digit file, 0-based row) | `etl/dexnet_parse.py` |
+| Observation | one per datapoint; `source_observation_ref` = same form; `tensor_file_number`, `tensor_row_index`, `traj_id` columns; camera `dexnet21_rendered` | `observations` |
+| Scene | `<subset>:pile_<pile_id>`, e.g. `dexnet_2.1_eps_10:pile_42`; kind `dexnet21_pile` | `scenes` |
+| Scene membership | only objects grasped in ≥1 datapoint of the pile; `membership_basis = grasped_in_datapoint`; `pile_id_mappings.json` keys never split on `_` | `scene_objects` |
+| Metrics | `dexnet21_supervisor_label` (binary; not success), `dexnet21_robust_epsilon` (higher; unit "not stated"; 0.002 threshold as metadata), `dexnet21_grasp_collision_metrics` (none; unit "unknown") | `seed_reference.sql` |
+| Physical properties | mass/density/friction rows, `source_variant_id` = '' (empty), NULL, `not_provided_by_source`, `not_stated_in_source`; `friction_coef` stays in metric metadata | importer |
+| Pose | `planar_image`, never converted to 6-DoF | `grasps` |
+| Validity checks | `load_pose_finite`, `load_planar_params_complete` (load time) | `grasp_validity_flags` |
+| Exports | six files; header rows copied from the templates; empty field = NULL; no surrogate ids; numbers unrounded | `templates/`, `etl/export.py` |
+| Reference rows | dataset codes, gripper IDs, metric names, protocols, checks, hand joints spelled as in the contract | `sql/seed_*.sql` |
+
+## Our own decisions (where the contract leaves a choice)
+
+| # | Topic | Decision | Why |
+|---|---|---|---|
+| 1 | Planar pose storage | Team table `grasp_planar_poses` (one typed column per `hand_poses` value), plus the same values as exact JSON in `grasps.pose_params_json` for the manifest's `grasp_pose_relpath_or_json` | Typed columns for queries; the JSON carries each unit in its key |
+| 2 | Pose frames/unit | `pose_from_frame = gripper`, `pose_to_frame = depth_image`, `translation_unit = px` | §12.4: the pose is relative to the datapoint's depth image; centre is in pixels (depth in m and angles in rad are named in the JSON keys) |
+| 3 | Proof of 100% load | Team table `team_allocation` keeps the instructor's exact per-object counts; import and validation fail on any mismatch | Makes "100% of the allocation" a checkable fact |
+| 4 | Assets | Outer archive, inner subset ZIPs, README, configs and every tensor file are rows in `asset_files` (kinds `archive`, `readme`, `config`, `npz`, `depth`, `camera_metadata`) with SHA-256 | Every observation points at its depth asset; every file read is traceable |
+| 5 | Mesh | `mesh_relpath` empty: the source mesh database is not distributed (`team_4.csv` mesh_reference) | Never invent geometry |
+| 6 | Large export | `export_manifest.csv` (~144 MB) is committed as a byte-identical `.csv.gz` | GitHub's 100 MB file limit; submit the plain CSV in the course ZIP |
+| 7 | Rerun | New run row, no data row touched. A changed SHA-256 stops the import; rebuild. | §12.5 |
+| 8 | Templates | `RESEARCH_EXPORT_*_TEMPLATE.csv` recreated from the column lists in §16 (the template files themselves were not in our materials) | If the instructor's files differ, replace them; `etl/export.py` then follows them and fails on any missing column |

@@ -12,12 +12,12 @@ import sys
 
 from etl.common import REPO_ROOT, connect, load_env
 
-FILES = ["sql/schema.sql", "sql/seed_reference.sql", "sql/views.sql"]
+FILES = ["sql/schema.sql", "sql/seed_reference.sql", "sql/seed_hand_joints.sql", "sql/views.sql"]
 
 
 def split_sql(text: str) -> list[str]:
     """Split on ; at end of line, ignoring -- comments (our SQL has no procedures)."""
-    lines = [l for l in text.splitlines() if not l.strip().startswith("--")]
+    lines = [re.sub(r";\s*--.*$", ";", l) for l in text.splitlines() if not l.strip().startswith("--")]
     parts = re.split(r";\s*$", "\n".join(lines), flags=re.M)
     return [p.strip() for p in parts if p.strip()]
 

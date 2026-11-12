@@ -13,16 +13,20 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 CONTRACT_VERSION = "1.1"
 
 
-def load_env(path: Path = REPO_ROOT / ".env") -> None:
-    """Minimal .env loader (KEY=VALUE lines). Real env vars take precedence."""
-    if not path.exists():
-        return
-    for line in path.read_text().splitlines():
-        line = line.strip()
-        if not line or line.startswith("#") or "=" not in line:
+def load_env(paths=(REPO_ROOT / "config.local.env", REPO_ROOT / ".env")) -> None:
+    """Minimal KEY=VALUE loader for the git-ignored config.local.env (or .env).
+    Real environment variables take precedence. MYSQL_DATABASE is accepted as an alias of MYSQL_DB."""
+    for path in paths:
+        if not Path(path).exists():
             continue
-        key, value = line.split("=", 1)
-        os.environ.setdefault(key.strip(), value.strip())
+        for line in Path(path).read_text().splitlines():
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, value = line.split("=", 1)
+            os.environ.setdefault(key.strip(), value.strip())
+    if "MYSQL_DATABASE" in os.environ:
+        os.environ.setdefault("MYSQL_DB", os.environ["MYSQL_DATABASE"])
 
 
 def connect(database: str | None = "", **overrides):
