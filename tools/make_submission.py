@@ -86,7 +86,7 @@ def main() -> int:
             info.external_attr = 0o644 << 16
             z.writestr(info, contents[f])
         z.writestr(zipfile.ZipInfo(f"{NAME}/SUBMISSION_COMMIT.txt", date_time=(2026, 12, 1, 0, 0, 0)),
-                   f"Built from github.com/tutumtetwa/final430 commit {commit}\n")
+                   f"Built from github.com/tutumtetwa/dexnet-grasp-database commit {commit}\n")
     sha = hashlib.sha256(out.read_bytes()).hexdigest()
     out.with_suffix(".zip.sha256").write_text(f"{sha}  {out.name}\n")
     print(f"{out.relative_to(ROOT)}: {len(contents) + 1} files, {out.stat().st_size:,} bytes, sha256 {sha[:16]}…, commit {commit}")
