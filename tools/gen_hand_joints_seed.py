@@ -1,4 +1,4 @@
-"""Generate sql/seed_hand_joints.sql from the contract's MJCF files.
+"""Generate schema/seed_hand_joints.sql from the contract's MJCF files.
 
 Contract §12.4/§12.10: hand joints come from DexGraspBench commit d9ea6cf,
 assets/hand/<hand>/right_hand.xml (LEAP includes MuJoCo Menagerie at the
@@ -12,7 +12,7 @@ submodule commit DexGraspBench pins, 9da3f77). Fetch them with:
     curl -L -o $M/third_party/mujoco_menagerie/leap_hand/right_hand.xml \
       https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/9da3f77e7ef4cb588cefb3bae7209d20522062d8/leap_hand/right_hand.xml
 
-    python tools/gen_hand_joints_seed.py data/mjcf_d9ea6cf > sql/seed_hand_joints.sql
+    python tools/gen_hand_joints_seed.py data/mjcf_d9ea6cf > schema/seed_hand_joints.sql
 
 MJCF angles default to degrees unless <compiler angle="radian">; <default> class
 inheritance, childclass and <include> are resolved. Team 4 (Dex-Net) never uses

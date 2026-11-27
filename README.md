@@ -70,7 +70,7 @@ python -m etl.import_dexnet --data-root data/dexnet --allocation allocation/team
        --archive data/dexnet_download/dexnet_2.1.zip
 python -m etl.validate             # docs/validation_report.md + docs/VALIDATION_LOG.csv; exit 1 on failure
 mysql -h 127.0.0.1 -u cs430 -p grasp_db < sql/queries.sql          # A–H, Q1–Q12, views
-python -m etl.export --out exports  # six CSVs; header = template, reload + key checks
+python -m etl.export --out exports  # six CSVs; header = template, reload + key checks; adds 'exported' counts to the validation report
 python tools/gen_data_dictionary.py # docs/DATA_DICTIONARY.csv
 pytest -q                           # unit tests; GRASP_DB_TESTS=1 MYSQL_DB=grasp_db_test adds end-to-end
 ```
@@ -93,17 +93,17 @@ The import takes about one minute. It reads all 153,835 datapoints and keeps the
 
 | Path | What |
 |---|---|
-| `sql/schema.sql` | 20 contract tables plus `grasp_planar_poses` and `team_allocation`, with keys and CHECK constraints |
-| `sql/seed_reference.sql`, `sql/seed_hand_joints.sql` | contract reference rows (exact spellings); hand joints generated from the contract MJCFs |
+| `schema/schema.sql` | 20 contract tables plus `grasp_planar_poses` and `team_allocation`, with keys and CHECK constraints |
+| `schema/seed_reference_data.sql`, `schema/seed_hand_joints.sql` | contract reference rows (exact spellings); hand joints generated from the contract MJCFs |
 | `sql/views.sql` | 3 analysis views and 6 export views (exact template columns) |
 | `sql/queries.sql` | contract queries A–H and 12 of our own |
 | `etl/` | `build_db`, `inventory`, `import_dexnet`, `dexnet_parse`, `validate`, `export`, `common` |
 | `tools/` | data-dictionary and hand-joint seed generators; `make_submission.py` (final ZIP) |
 | `templates/` | the six `RESEARCH_EXPORT_*_TEMPLATE.csv` header files (§16) |
-| `docs/` | `group_report.md`, `erd.pdf`/`erd.md`, 3NF, decisions, data quality, `SOURCE_INVENTORY.csv`, `DATA_DICTIONARY.csv`, `VALIDATION_LOG.csv`, `validation_report.md`, `rejection_log.csv`, `fresh_rebuild_test.md`, `final_checklist.md` |
+| `docs/` | `QUALITY_CHECKLIST.md`, `group_report.md`, `erd.pdf`/`erd.md`, 3NF, decisions, data quality, `SOURCE_INVENTORY.csv`, `DATA_DICTIONARY.csv`, `VALIDATION_LOG.csv`, `validation_report.md`, `rejection_log.csv`, `fresh_rebuild_test.md`, `final_checklist.md` |
 | `exports/` | the six research CSVs (manifest gzipped, see `exports/README.md`) |
 | `allocation/team_4.csv` | the instructor's allocation (unchanged) |
-| `GROUP_CONTRIBUTIONS.md` | who did what, with evidence |
+| `docs/GROUP_CONTRIBUTIONS.md` | who did what, with evidence |
 
 ## Citation and terms
 

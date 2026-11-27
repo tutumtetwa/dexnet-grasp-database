@@ -1,4 +1,4 @@
-"""Create the database from scratch: schema.sql, seed_reference.sql, views.sql.
+"""Create the database from scratch: schema/schema.sql, schema/seed_*.sql, sql/views.sql.
 
     python -m etl.build_db            # DROPS and recreates $MYSQL_DB (default grasp_db)
 
@@ -12,7 +12,7 @@ import sys
 
 from etl.common import REPO_ROOT, connect, load_env
 
-FILES = ["sql/schema.sql", "sql/seed_reference.sql", "sql/seed_hand_joints.sql", "sql/views.sql"]
+FILES = ["schema/schema.sql", "schema/seed_reference_data.sql", "schema/seed_hand_joints.sql", "sql/views.sql"]
 
 
 def split_sql(text: str) -> list[str]:

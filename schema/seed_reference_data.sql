@@ -1,5 +1,5 @@
 -- =====================================================================
--- seed_reference.sql — reference rows, spelled exactly as in
+-- seed_reference_data.sql — reference rows, spelled exactly as in
 -- SHARED_DATABASE_CONTRACT v1.1 (Project Instructions §12.4, §12.8, §12.10, §12.11).
 -- Idempotent: safe to run more than once. hand_joints rows are in
 -- seed_hand_joints.sql (generated from the contract's MJCF files).

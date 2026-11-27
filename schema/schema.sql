@@ -56,7 +56,7 @@ CREATE TABLE ingest_run_files (
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------------------
--- Reference tables (contract seed rows; see seed_reference.sql)
+-- Reference tables (contract seed rows; see seed_reference_data.sql)
 -- ---------------------------------------------------------------------
 CREATE TABLE dataset_sources (
     dataset_code        VARCHAR(16)   NOT NULL,   -- = export source_name

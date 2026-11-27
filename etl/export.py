@@ -9,11 +9,15 @@
   equal the view, natural keys must be unique, every ingest_run_id must resolve,
   and no key column may hold a bare integer (surrogate id leak).
 * Files over 95 MB also get a byte-identical .csv.gz (GitHub's 100 MB limit).
+* Records the "exported" stage (rows per file vs. the view) in
+  docs/validation_report.md and docs/VALIDATION_LOG.csv, so the report shows
+  parsed / loaded / rejected / exported counts (§18). Run it after etl.validate.
 """
 from __future__ import annotations
 
 import argparse
 import csv
+import datetime as dt
 import gzip
 import shutil
 import sys
@@ -40,6 +44,9 @@ EXPORTS = {
                                         "RESEARCH_EXPORT_GRASP_CONFIGURATIONS_TEMPLATE.csv",
                                         ("source_name", "source_object_id", "source_grasp_id", "stage")),
 }
+REPORT = REPO_ROOT / "docs" / "validation_report.md"
+VALIDATION_LOG = REPO_ROOT / "docs" / "VALIDATION_LOG.csv"
+EXPORT_SECTION = "## Export stage (rows written per file)"
 KEY_COLUMNS = {"source_object_id", "source_grasp_id", "source_scene_id", "source_observation_ref"}
 
 
@@ -113,23 +120,56 @@ def verify(conn, out: Path, name: str, view: str, template: str, keys: tuple[str
     return problems
 
 
+def record_export_stage(conn, results: list[tuple[str, int, int, list[str]]], report: Path, log: Path) -> None:
+    """Replace any earlier export section/rows with this run's counts (rerun-safe)."""
+    with conn.cursor() as cur:
+        cur.execute("SELECT ingest_run_id FROM ingest_runs ORDER BY started_at_utc DESC, ingest_run_id LIMIT 1")
+        row = cur.fetchone()
+    run = row[0] if row else ""
+    stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    if report.exists():
+        text = report.read_text(encoding="utf-8")
+        text = text.split("\n" + EXPORT_SECTION)[0].rstrip("\n")
+        lines = [text, "", EXPORT_SECTION, "",
+                 "`exported` = data rows written to each CSV (header excluded); `expected` = rows in its export view.", "",
+                 "| file | expected (view) | exported | header = template | result |", "|---|---:|---:|---|---|"]
+        for name, n_view, n_file, problems in results:
+            lines.append(f"| `{name}` | {n_view:,} | {n_file:,} | {'yes' if 'header differs from template' not in problems else 'NO'} "
+                         f"| {'pass' if not problems else 'FAIL: ' + '; '.join(problems)} |")
+        report.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    if log.exists():
+        with open(log, newline="", encoding="utf-8") as f:
+            rows = [r for r in csv.reader(f) if len(r) < 3 or r[2] != "export"]
+        rows += [[stamp, run, "export", f"rows_exported {name}", n_view, n_file, "pass" if not problems else "FAIL"]
+                 for name, n_view, n_file, problems in results]
+        with open(log, "w", newline="", encoding="utf-8") as f:
+            csv.writer(f, lineterminator="\n").writerows(rows)
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", type=Path, default=REPO_ROOT / "exports")
+    ap.add_argument("--report", type=Path, default=REPORT)
+    ap.add_argument("--log", type=Path, default=VALIDATION_LOG)
     args = ap.parse_args(argv)
     args.out.mkdir(parents=True, exist_ok=True)
     conn = connect()
     failed = False
+    results = []
     for name, (view, template, keys) in EXPORTS.items():
         n = export_one(conn, args.out, name, view, template)
         problems = verify(conn, args.out, name, view, template, keys)
         print(f"{name:34s} {n:>10,d} rows  header=template  {'OK' if not problems else 'FAIL: ' + '; '.join(problems)}")
         failed |= bool(problems)
+        with conn.cursor() as cur:
+            cur.execute(f"SELECT COUNT(*) FROM {view}")
+            results.append((name, cur.fetchone()[0], n, problems))
         path = args.out / name
         if path.stat().st_size > GZIP_OVER_BYTES:
             with open(path, "rb") as fi, gzip.GzipFile(path.with_suffix(".csv.gz"), "wb", compresslevel=9, mtime=0) as fo:
                 shutil.copyfileobj(fi, fo)
             print(f"{'':34s} > 95 MB: also wrote {name}.gz")
+    record_export_stage(conn, results, args.report, args.log)
     conn.commit()
     conn.close()
     return 1 if failed else 0

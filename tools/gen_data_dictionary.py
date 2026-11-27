@@ -3,7 +3,7 @@
     python tools/gen_data_dictionary.py            # needs the built database
 
 Types, nullability and keys come from information_schema; the description is
-the trailing "-- comment" on the column's line in sql/schema.sql, or a table
+the trailing "-- comment" on the column's line in schema/schema.sql, or a table
 note when the column has none.
 """
 from __future__ import annotations
@@ -31,7 +31,7 @@ GENERIC = {
 
 def schema_comments() -> dict[tuple[str, str], str]:
     out, table = {}, None
-    for line in (REPO_ROOT / "sql" / "schema.sql").read_text().splitlines():
+    for line in (REPO_ROOT / "schema" / "schema.sql").read_text().splitlines():
         m = re.match(r"CREATE TABLE (\w+)", line)
         if m:
             table = m.group(1)

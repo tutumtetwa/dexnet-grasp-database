@@ -1,6 +1,6 @@
 # Data dictionary (Team 4, Dex-Net 2.1)
 
-The full, column-by-column dictionary is **`docs/DATA_DICTIONARY.csv`**. It has 190 columns across 22 tables, with type, nullability, key, foreign-key target and description. `python tools/gen_data_dictionary.py` generates it from the live schema and the comments in `sql/schema.sql`.
+The full, column-by-column dictionary is **`docs/DATA_DICTIONARY.csv`**. It has 190 columns across 22 tables, with type, nullability, key, foreign-key target and description. `python tools/gen_data_dictionary.py` generates it from the live schema and the comments in `schema/schema.sql`.
 
 Summary of the tables Team 4 fills (row counts from the reference run):
 

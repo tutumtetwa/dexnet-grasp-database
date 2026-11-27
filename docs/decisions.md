@@ -8,12 +8,12 @@
 | Observation | one per datapoint; `source_observation_ref` = same form; `tensor_file_number`, `tensor_row_index`, `traj_id` columns; camera `dexnet21_rendered` | `observations` |
 | Scene | `<subset>:pile_<pile_id>`, e.g. `dexnet_2.1_eps_10:pile_42`; kind `dexnet21_pile` | `scenes` |
 | Scene membership | only objects grasped in ≥1 datapoint of the pile; `membership_basis = grasped_in_datapoint`; `pile_id_mappings.json` keys never split on `_` | `scene_objects` |
-| Metrics | `dexnet21_supervisor_label` (binary; not success), `dexnet21_robust_epsilon` (higher; unit "not stated"; 0.002 threshold as metadata), `dexnet21_grasp_collision_metrics` (none; unit "unknown") | `seed_reference.sql` |
+| Metrics | `dexnet21_supervisor_label` (binary; not success), `dexnet21_robust_epsilon` (higher; unit "not stated"; 0.002 threshold as metadata), `dexnet21_grasp_collision_metrics` (none; unit "unknown") | `schema/seed_reference_data.sql` |
 | Physical properties | mass/density/friction rows, `source_variant_id` = '' (empty), NULL, `not_provided_by_source`, `not_stated_in_source`; `friction_coef` stays in metric metadata | importer |
 | Pose | `planar_image`, never converted to 6-DoF | `grasps` |
 | Validity checks | `load_pose_finite`, `load_planar_params_complete` (load time) | `grasp_validity_flags` |
 | Exports | six files; header rows copied from the templates; empty field = NULL; no surrogate ids; numbers unrounded | `templates/`, `etl/export.py` |
-| Reference rows | dataset codes, gripper IDs, metric names, protocols, checks, hand joints spelled as in the contract | `sql/seed_*.sql` |
+| Reference rows | dataset codes, gripper IDs, metric names, protocols, checks, hand joints spelled as in the contract | `schema/seed_*.sql` |
 
 ## Our own decisions (where the contract leaves a choice)
 

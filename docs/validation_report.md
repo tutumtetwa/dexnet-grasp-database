@@ -1,6 +1,6 @@
 # Validation report (Team 4, Dex-Net 2.1)
 
-Generated 2026-11-12T23:05:36Z by `etl/validate.py`. Overall: **PASS**.
+Generated 2026-11-27T12:50:22Z by `etl/validate.py`. Overall: **PASS**.
 
 Allocated datapoints (team_4.csv): **76,918** · loaded grasps: **76,918** · allocated objects: **729**
 
@@ -10,8 +10,8 @@ Allocated datapoints (team_4.csv): **76,918** · loaded grasps: **76,918** · al
 
 | ingest_run_id | status | started (UTC) | script version | parsed | loaded | rejected | files recorded |
 |---|---|---|---|---:|---:|---:|---:|
-| `2fccf942-69cb-4c35-8444-bd0fc331a4db` | succeeded | 2026-11-12T23:02:11Z | 4178bf0a21dd | 153,835 | 76,918 | 0 | 1,564 |
-| `0cc5c26e-436f-4fd4-955a-7737e90de01e` | succeeded | 2026-11-12T23:03:58Z | 4178bf0a21dd | 153,835 | 76,918 | 0 | 1,564 |
+| `510a3981-4612-4717-9a27-1e7883b87e26` | succeeded | 2026-11-27T12:46:03Z | 64b95da45e4a-dirty | 153,835 | 76,918 | 0 | 1,564 |
+| `d9a82ba3-4e4f-4880-8fa7-345db85525ed` | succeeded | 2026-11-27T12:48:14Z | 64b95da45e4a-dirty | 153,835 | 76,918 | 0 | 1,564 |
 
 ## Table row counts
 
@@ -143,3 +143,16 @@ Notes:
 - The collision metric is undocumented, so it is stored under its own name with direction `none` and is never used as a validity flag.
 - Dex-Net has no per-object mass/density/friction: every object has 3 NULL rows with `not_provided_by_source`.
 - Details and decisions: docs/data_quality.md, docs/decisions.md.
+
+## Export stage (rows written per file)
+
+`exported` = data rows written to each CSV (header excluded); `expected` = rows in its export view.
+
+| file | expected (view) | exported | header = template | result |
+|---|---:|---:|---|---|
+| `export_manifest.csv` | 18 | 18 | yes | pass |
+| `object_properties_export.csv` | 9 | 9 | yes | pass |
+| `scene_links_export.csv` | 5 | 5 | yes | pass |
+| `grasp_validity_export.csv` | 12 | 12 | yes | pass |
+| `ingest_runs_export.csv` | 92 | 92 | yes | pass |
+| `grasp_configurations_export.csv` | 0 | 0 | yes | pass |
