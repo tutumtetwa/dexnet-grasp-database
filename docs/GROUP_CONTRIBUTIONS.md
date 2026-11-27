@@ -4,18 +4,18 @@ Team: Saron Gebremichael, Tutu Mtetwa, Eyael Lera. Dataset: Dex-Net 2.1.
 
 Each member can explain at least one SQL query and one integrity check (Project Instructions §7, §21).
 
-## Owners
+## Owners (work split into three equal parts)
 
-| Area | Owner | Files |
-|---|---|---|
-| Source acquisition, checksums, inventory, dataset profile | **Eyael Lera** | README §2, `etl/inventory.py`, `docs/SOURCE_INVENTORY.csv` |
-| Schema, ERD, 3NF justification, reference seeds | **Tutu Mtetwa** | `schema/schema.sql`, `schema/seed_*.sql`, `docs/erd.md` / `erd.pdf`, `docs/design_3nf.md` |
-| ETL import and provenance (ingest runs, idempotent rerun) | **Tutu Mtetwa** | `etl/import_dexnet.py`, `etl/dexnet_parse.py`, `etl/common.py` |
-| SQL queries and views | **Saron Gebremichael** | `sql/queries.sql`, `sql/views.sql` |
-| Validation, data-quality log, metric semantics | **Saron Gebremichael** | `etl/validate.py`, `docs/validation_report.md`, `docs/VALIDATION_LOG.csv`, `docs/data_quality.md` |
-| Exports and template headers | **Eyael Lera** | `etl/export.py`, `templates/`, `exports/` |
-| README, fresh-rebuild test, final package | **All three** | `README.md`, `docs/final_checklist.md`, `tools/make_submission.py` |
-| Nov 12 presentation | Eyael (slides 1–3), Tutu (4–5), Saron (6–9) | slides and speaker notes |
+Each member owns about one third of the project, lined up with the grading rubric (§20).
+
+| Member | Area | Rubric parts | Files |
+|---|---|---|---|
+| **Eyael Lera** | Source and reproducibility: acquisition, checksums, inventory, README rebuild steps, fresh-rebuild test, the six exports and their template headers | Import and reproducibility (rebuild from the README), Exports and documentation | README §1–3, `etl/inventory.py`, `docs/SOURCE_INVENTORY.csv`, `docs/fresh_rebuild_test.md`, `etl/export.py`, `templates/`, `exports/` |
+| **Tutu Mtetwa** | Design and import: schema, ERD, 3NF, reference seeds, ETL import and provenance (ingest runs, SHA-256, idempotent rerun) | Design and normalization, Import (real files, 100% allocation, idempotence) | `schema/`, `docs/erd.md` / `erd.pdf`, `docs/design_3nf.md`, `docs/decisions.md`, `etl/import_dexnet.py`, `etl/dexnet_parse.py`, `etl/common.py`, `etl/build_db.py` |
+| **Saron Gebremichael** | SQL and quality: contract queries A–H, our 12 queries, views, validation, data-quality findings, metric semantics | SQL functionality, Quality, provenance and integration | `sql/queries.sql`, `sql/views.sql`, `etl/validate.py`, `docs/validation_report.md`, `docs/VALIDATION_LOG.csv`, `docs/data_quality.md`, `docs/QUALITY_CHECKLIST.md` |
+| All three | Group report, final package, Nov 12 presentation (Eyael slides 1–3, Tutu 4–5, Saron 6–9) | Presentation and contribution | `docs/group_report.md`, `docs/final_checklist.md`, `tools/make_submission.py` |
+
+Each member's own explanation of their query and integrity check, in their own words: `docs/member_notes/`.
 
 ## Query and check each member explains
 
