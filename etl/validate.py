@@ -36,7 +36,7 @@ VALIDATION_LOG = REPO_ROOT / "docs" / "VALIDATION_LOG.csv"
 
 DATA_TABLES = ["objects", "team_allocation", "split_assignments", "object_physical_properties", "scenes",
                "scene_objects", "observations", "grasps", "grasp_planar_poses", "grasp_metrics",
-               "grasp_validity_flags"]
+               "grasp_validity_flags", "asset_files"]
 
 # (name, SQL returning one number that must be 0)
 HARD_CHECKS = [
@@ -48,7 +48,7 @@ HARD_CHECKS = [
     ("objects in the DB that are not in the allocation",
      "SELECT COUNT(*) FROM objects o LEFT JOIN team_allocation ta USING (object_id) WHERE ta.object_id IS NULL"),
     ("duplicate grasp natural keys",
-     "SELECT COUNT(*) FROM (SELECT object_id, source_grasp_id FROM grasps GROUP BY 1,2 HAVING COUNT(*)>1) d"),
+     "SELECT COUNT(*) FROM (SELECT dataset_code, source_grasp_id FROM grasps GROUP BY 1,2 HAVING COUNT(*)>1) d"),
     ("source_grasp_id not in <subset>:<NNNNN>:<row> form (contract §12.3)",
      "SELECT COUNT(*) FROM grasps WHERE NOT REGEXP_LIKE(source_grasp_id,"
      " '^dexnet_2[.]1_eps_(10|50|90):[0-9]{5}:(0|[1-9][0-9]*)$', 'c')"),
@@ -58,10 +58,27 @@ HARD_CHECKS = [
      "SELECT COUNT(*) FROM grasps g JOIN observations ob USING (observation_id) WHERE ob.source_observation_ref <> g.source_grasp_id"
      " OR ob.source_observation_ref <> CONCAT(ob.source_subset, ':', LPAD(ob.tensor_file_number, 5, '0'), ':', ob.tensor_row_index)"),
     ("controlled values outside the contract (gripper, pose, frames, scene kind, basis, camera)",
-     "SELECT (SELECT COUNT(*) FROM grasps WHERE gripper_id <> 'yumi_5cm' OR pose_representation <> 'planar_image')"
+     "SELECT (SELECT COUNT(*) FROM grasps WHERE gripper_id <> 'yumi_5cm' OR pose_representation <> 'planar_image'"
+     " OR dataset_code <> 'dexnet21' OR pose_from_frame <> 'gripper' OR pose_to_frame <> 'depth_image' OR translation_unit <> 'px')"
      " + (SELECT COUNT(*) FROM scenes WHERE scene_kind <> 'dexnet21_pile')"
      " + (SELECT COUNT(*) FROM scene_objects WHERE membership_basis <> 'grasped_in_datapoint')"
      " + (SELECT COUNT(*) FROM observations WHERE camera <> 'dexnet21_rendered')"),
+    # Deliberately repeated columns (docs/design_3nf.md §3) must agree with the row they repeat.
+    ("grasp provenance columns disagree with its observation (variant, file, row)",
+     "SELECT COUNT(*) FROM grasps g JOIN observations ob USING (observation_id) WHERE g.source_variant <> ob.source_subset"
+     " OR g.source_row_index <> ob.tensor_row_index OR g.source_file_relpath <>"
+     " CONCAT(ob.source_subset, '/tensors/hand_poses_', LPAD(ob.tensor_file_number, 5, '0'), '.npz')"),
+    ("observation depth_relpath differs from its asset_files row",
+     "SELECT COUNT(*) FROM observations ob LEFT JOIN asset_files a ON a.asset_file_id = ob.depth_asset_file_id"
+     " WHERE a.relative_path IS NULL OR a.relative_path <> ob.depth_relpath"),
+    ("grasp_planar_poses columns differ from pose_params_json",
+     "SELECT COUNT(*) FROM grasps g JOIN grasp_planar_poses p USING (grasp_id) JOIN JSON_TABLE(CAST(g.pose_params_json AS JSON), '$'"
+     " COLUMNS (r DOUBLE PATH '$.center_row_px', c DOUBLE PATH '$.center_col_px', d DOUBLE PATH '$.depth_m',"
+     " a DOUBLE PATH '$.axis_angle_rad', ap DOUBLE PATH '$.approach_angle_rad', w DOUBLE PATH '$.width_px')) j"
+     # MySQL's JSON parser may land 1 ulp from the stored double (contract §12.9), so allow 1e-12 relative.
+     " WHERE " + " OR ".join(f"NOT (ABS(p.{c} - j.{a}) <= 1e-12 * GREATEST(1, ABS(j.{a})))" for c, a in
+                             (("center_row_px", "r"), ("center_col_px", "c"), ("depth_m", "d"), ("axis_angle_rad", "a"),
+                              ("approach_angle_rad", "ap"), ("width_px", "w")))),
     ("grasps without exactly 3 Dex-Net metric rows",
      "SELECT COUNT(*) FROM (SELECT g.grasp_id FROM grasps g LEFT JOIN grasp_metrics m USING (grasp_id)"
      " GROUP BY g.grasp_id HAVING COUNT(m.metric_id) <> 3) d"),
@@ -94,6 +111,9 @@ HARD_CHECKS = [
     ("observations whose depth tensor is not a recorded asset",
      "SELECT COUNT(*) FROM observations ob LEFT JOIN asset_files af ON af.asset_file_id = ob.depth_asset_file_id"
      " WHERE af.asset_file_id IS NULL OR af.relative_path <> ob.depth_relpath"),
+    ("objects without exactly one mesh asset row flagged missing (mesh database not distributed)",
+     "SELECT COUNT(*) FROM objects o WHERE (SELECT COUNT(*) FROM asset_files a WHERE a.object_id = o.object_id"
+     " AND a.asset_kind = 'mesh' AND a.access_status = 'missing' AND a.sha256 IS NULL) <> 1"),
     ("grasp source files not recorded in ingest_run_files",
      "SELECT COUNT(DISTINCT g.source_file_relpath) FROM grasps g WHERE NOT EXISTS"
      " (SELECT 1 FROM ingest_run_files f WHERE f.relative_path = g.source_file_relpath)"),
@@ -108,7 +128,8 @@ HARD_CHECKS = [
     ("absolute paths stored",
      "SELECT (SELECT COUNT(*) FROM grasps WHERE source_file_relpath LIKE '/%' OR source_file_relpath LIKE '_:%')"
      " + (SELECT COUNT(*) FROM ingest_run_files WHERE relative_path LIKE '/%' OR relative_path LIKE '_:%')"
-     " + (SELECT COUNT(*) FROM observations WHERE depth_relpath LIKE '/%' OR depth_relpath LIKE '_:%')"),
+     " + (SELECT COUNT(*) FROM observations WHERE depth_relpath LIKE '/%' OR depth_relpath LIKE '_:%')"
+     " + (SELECT COUNT(*) FROM asset_files WHERE relative_path LIKE '/%' OR relative_path LIKE '_:%')"),
 ]
 
 # Dataset-level observations (reported, never "fixed"): (name, SQL returning rows)

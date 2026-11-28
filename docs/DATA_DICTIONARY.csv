@@ -1,36 +1,36 @@
 table_name,table_role,column_position,column_name,data_type,nullable,key,references,description
 asset_files,data,1,asset_file_id,bigint,NO,PK,,internal only
-asset_files,data,2,dataset_code,varchar(16),NO,index,dataset_sources.dataset_code,
+asset_files,data,2,dataset_code,varchar(16),NO,index,dataset_sources.dataset_code,"dataset the asset belongs to (FK dataset_sources; contract code, e.g. dexnet21)"
 asset_files,data,3,object_id,bigint,YES,index,objects.object_id,"NULL for shared assets (archives, tensor files)"
-asset_files,data,4,asset_kind,varchar(24),NO,,,
+asset_files,data,4,asset_kind,varchar(24),NO,,,"kind of file: archive, npz, mesh, config, readme, ... (CHECK ck_af_kind)"
 asset_files,data,5,original_location,varchar(512),NO,,,archive::inner path as distributed
 asset_files,data,6,relative_path,varchar(512),NO,,,relative to the data root
-asset_files,data,7,sha256,char(64),YES,,,
-asset_files,data,8,size_bytes,bigint,YES,,,
-asset_files,data,9,access_status,varchar(16),NO,,,
+asset_files,data,7,sha256,char(64),YES,,,SHA-256 of the file as read; NULL when the file is missing or not downloaded
+asset_files,data,8,size_bytes,bigint,YES,,,file size in bytes; NULL when the file is missing or not downloaded
+asset_files,data,9,access_status,varchar(16),NO,,,"available, not_downloaded, missing or restricted (contract §12.4); meshes are 'missing' for Dex-Net"
 asset_files,data,10,ingest_run_id,char(36),NO,index,ingest_runs.ingest_run_id,UUIDv4 of the ingest run that loaded the row (FK ingest_runs)
 dataset_sources,reference,1,dataset_code,varchar(16),NO,PK,,= export source_name
 dataset_sources,reference,2,source_version,varchar(64),NO,,,= export source_version
-dataset_sources,reference,3,dataset_name,varchar(128),NO,,,
-dataset_sources,reference,4,source_url,varchar(512),YES,,,
-dataset_sources,reference,5,license_note,varchar(1024),YES,,,
-dataset_sources,reference,6,retrieval_snapshot,varchar(255),YES,,,
-dataset_sources,reference,7,citation,varchar(1024),YES,,,
+dataset_sources,reference,3,dataset_name,varchar(128),NO,,,human-readable dataset name (e.g. Dex-Net 2.1)
+dataset_sources,reference,4,source_url,varchar(512),YES,,,official download or project URL
+dataset_sources,reference,5,license_note,varchar(1024),YES,,,licence as stated by the source; 'unknown' for Dex-Net 2.1 (§22)
+dataset_sources,reference,6,retrieval_snapshot,varchar(255),YES,,,archive file and version used (and its SHA-256 where known)
+dataset_sources,reference,7,citation,varchar(1024),YES,,,paper to cite for the dataset
 grasp_configurations,data,1,grasp_id,bigint,NO,PK,grasps.grasp_id,internal surrogate id of the grasp (never exported)
-grasp_configurations,data,2,stage,varchar(16),NO,PK,,
-grasp_configurations,data,3,root_tx,double,NO,,,
-grasp_configurations,data,4,root_ty,double,NO,,,
-grasp_configurations,data,5,root_tz,double,NO,,,
-grasp_configurations,data,6,root_qw,double,NO,,,
-grasp_configurations,data,7,root_qx,double,NO,,,
-grasp_configurations,data,8,root_qy,double,NO,,,
-grasp_configurations,data,9,root_qz,double,NO,,,
-grasp_configurations,data,10,joint_values,json,NO,,,
+grasp_configurations,data,2,stage,varchar(16),NO,PK,,"BODex stage: pregrasp, grasp or squeeze (exactly 3 per BODex grasp; empty for Dex-Net)"
+grasp_configurations,data,3,root_tx,double,NO,,,"hand-root x translation in metres, object frame (BODex)"
+grasp_configurations,data,4,root_ty,double,NO,,,"hand-root y translation in metres, object frame (BODex)"
+grasp_configurations,data,5,root_tz,double,NO,,,"hand-root z translation in metres, object frame (BODex)"
+grasp_configurations,data,6,root_qw,double,NO,,,"hand-root orientation quaternion w (stored w first, §12.9)"
+grasp_configurations,data,7,root_qx,double,NO,,,hand-root orientation quaternion x
+grasp_configurations,data,8,root_qy,double,NO,,,hand-root orientation quaternion y
+grasp_configurations,data,9,root_qz,double,NO,,,hand-root orientation quaternion z
+grasp_configurations,data,10,joint_values,json,NO,,,"JSON array of joint angles in radians, hand_joints.joint_index order; length = hand_models.n_joints"
 grasp_configurations,data,11,ingest_run_id,char(36),NO,index,ingest_runs.ingest_run_id,UUIDv4 of the ingest run that loaded the row (FK ingest_runs)
 grasp_metrics,data,1,grasp_id,bigint,NO,PK,grasps.grasp_id,internal surrogate id of the grasp (never exported)
-grasp_metrics,data,2,metric_id,int,NO,PK,metric_definitions.metric_id,
-grasp_metrics,data,3,value_numeric,double,YES,,,
-grasp_metrics,data,4,value_state,varchar(16),NO,,,
+grasp_metrics,data,2,metric_id,int,NO,PK,metric_definitions.metric_id,which metric this value is (FK metric_definitions); never mixed across metrics
+grasp_metrics,data,3,value_numeric,double,YES,,,"metric value exactly as in the source (DOUBLE, no rounding); NULL when value_state is not 'present'"
+grasp_metrics,data,4,value_state,varchar(16),NO,,,"present, invalid_sentinel, not_applicable, unknown or unavailable (contract §12.8)"
 grasp_metrics,data,5,ingest_run_id,char(36),NO,index,ingest_runs.ingest_run_id,UUIDv4 of the ingest run that loaded the row (FK ingest_runs)
 grasp_planar_poses,team (Dex-Net planar pose),1,grasp_id,bigint,NO,PK,grasps.grasp_id,internal surrogate id of the grasp (never exported)
 grasp_planar_poses,team (Dex-Net planar pose),2,center_row_px,double,NO,,,col 0
@@ -41,151 +41,152 @@ grasp_planar_poses,team (Dex-Net planar pose),6,approach_angle_rad,double,NO,,,c
 grasp_planar_poses,team (Dex-Net planar pose),7,width_px,double,NO,,,col 5
 grasp_planar_poses,team (Dex-Net planar pose),8,ingest_run_id,char(36),NO,index,ingest_runs.ingest_run_id,UUIDv4 of the ingest run that loaded the row (FK ingest_runs)
 grasp_validity_flags,data,1,grasp_id,bigint,NO,PK,grasps.grasp_id,internal surrogate id of the grasp (never exported)
-grasp_validity_flags,data,2,check_code,varchar(64),NO,PK,validity_checks.check_code,
+grasp_validity_flags,data,2,check_code,varchar(64),NO,PK,validity_checks.check_code,"which check (FK validity_checks), e.g. load_pose_finite"
 grasp_validity_flags,data,3,scene_key,bigint,NO,PK,,0 = not scene-specific (part of the PK)
 grasp_validity_flags,data,4,scene_id,bigint,YES,index,scenes.scene_id,only for scene-specific checks
 grasp_validity_flags,data,5,source_value,varchar(255),YES,,,raw source value; NULL for load-time checks
-grasp_validity_flags,data,6,passed,tinyint(1),NO,,,
-grasp_validity_flags,data,7,detail,varchar(1024),YES,,,
+grasp_validity_flags,data,6,passed,tinyint(1),NO,,,"1 = check passed, 0 = failed; a failed flag never removes the grasp or changes its metrics"
+grasp_validity_flags,data,7,detail,varchar(1024),YES,,,optional explanation of a failure (JSON/text); NULL when passed
 grasp_validity_flags,data,8,ingest_run_id,char(36),NO,index,ingest_runs.ingest_run_id,UUIDv4 of the ingest run that loaded the row (FK ingest_runs)
 grasps,data,1,grasp_id,bigint,NO,PK,,internal only
-grasps,data,2,object_id,bigint,NO,index,objects.object_id,internal surrogate id of the object (never exported)
-grasps,data,3,source_grasp_id,varchar(255),NO,index,,dexnet21: <subset>:<NNNNN>:<row>
-grasps,data,4,gripper_id,varchar(32),NO,index,grippers.gripper_id,
-grasps,data,5,pose_representation,varchar(24),NO,,,
-grasps,data,6,pose_from_frame,varchar(32),NO,,,or 'unknown'
-grasps,data,7,pose_to_frame,varchar(32),NO,,,or 'unknown'
-grasps,data,8,translation_unit,varchar(16),NO,,,or 'unknown'
-grasps,data,9,pose_matrix_json,json,YES,,,ACRONYM 4x4; NULL otherwise
-grasps,data,10,pose_params_json,text,YES,,,Dex-Net planar params as exact JSON text
-grasps,data,11,source_variant,varchar(64),YES,,,Dex-Net: subset
-grasps,data,12,source_file_relpath,varchar(512),NO,,,
-grasps,data,13,source_row_index,int,NO,,,
-grasps,data,14,observation_id,bigint,YES,index,observations.observation_id,required for Dex-Net
-grasps,data,15,ingest_run_id,char(36),NO,index,ingest_runs.ingest_run_id,UUIDv4 of the ingest run that loaded the row (FK ingest_runs)
-grippers,reference,1,gripper_id,varchar(32),NO,PK,,
-grippers,reference,2,dataset_code,varchar(16),NO,index,dataset_sources.dataset_code,
-grippers,reference,3,gripper_type,varchar(16),NO,,,
-grippers,reference,4,source_evidence,varchar(512),NO,,,
-hand_joints,reference,1,gripper_id,varchar(32),NO,PK,hand_models.gripper_id,
+grasps,data,2,dataset_code,varchar(16),NO,index,dataset_sources.dataset_code,with source_grasp_id: the contract natural key (§11.1)
+grasps,data,3,object_id,bigint,NO,index,objects.object_id,internal surrogate id of the object (never exported)
+grasps,data,4,source_grasp_id,varchar(255),NO,,,dexnet21: <subset>:<NNNNN>:<row>
+grasps,data,5,gripper_id,varchar(32),NO,index,grippers.gripper_id,contract gripper ID (FK grippers); 'yumi_5cm' for every Dex-Net 2.1 grasp
+grasps,data,6,pose_representation,varchar(24),NO,,,"6dof_se3, planar_image or floating_hand_qpos; Dex-Net uses planar_image (pose in grasp_planar_poses)"
+grasps,data,7,pose_from_frame,varchar(32),NO,,,or 'unknown'
+grasps,data,8,pose_to_frame,varchar(32),NO,,,or 'unknown'
+grasps,data,9,translation_unit,varchar(16),NO,,,or 'unknown'
+grasps,data,10,pose_matrix_json,json,YES,,,ACRONYM 4x4; NULL otherwise
+grasps,data,11,pose_params_json,text,YES,,,Dex-Net planar params as exact JSON text
+grasps,data,12,source_variant,varchar(64),YES,,,Dex-Net: subset
+grasps,data,13,source_file_relpath,varchar(512),NO,,,relative path of the source tensor file holding this grasp (hand_poses_NNNNN.npz)
+grasps,data,14,source_row_index,int,NO,,,0-based row of this grasp inside source_file_relpath
+grasps,data,15,observation_id,bigint,YES,UK,observations.observation_id,required for Dex-Net
+grasps,data,16,ingest_run_id,char(36),NO,index,ingest_runs.ingest_run_id,UUIDv4 of the ingest run that loaded the row (FK ingest_runs)
+grippers,reference,1,gripper_id,varchar(32),NO,PK,,"contract gripper ID (primary key), e.g. yumi_5cm, bodex_leap_right"
+grippers,reference,2,dataset_code,varchar(16),NO,index,dataset_sources.dataset_code,dataset that uses this gripper (FK dataset_sources)
+grippers,reference,3,gripper_type,varchar(16),NO,,,parallel_jaw or dexterous_hand
+grippers,reference,4,source_evidence,varchar(512),NO,,,where the source documents the gripper (README / paper)
+hand_joints,reference,1,gripper_id,varchar(32),NO,PK,hand_models.gripper_id,hand this joint belongs to (FK hand_models)
 hand_joints,reference,2,joint_index,smallint,NO,PK,,source column 7 + joint_index
 hand_joints,reference,3,joint_name,varchar(64),NO,,,MJCF name
-hand_joints,reference,4,mjcf_lower_rad,double,YES,,,
-hand_joints,reference,5,mjcf_upper_rad,double,YES,,,
-hand_joints,reference,6,synthesis_joint_name,varchar(64),YES,,,
-hand_joints,reference,7,synthesis_lower_rad,double,YES,,,
-hand_joints,reference,8,synthesis_upper_rad,double,YES,,,
-hand_models,reference,1,gripper_id,varchar(32),NO,PK,grippers.gripper_id,
-hand_models,reference,2,n_joints,smallint,NO,,,
-hand_models,reference,3,config_width,smallint,NO,,,
-hand_models,reference,4,root_layout,varchar(32),NO,,,
-hand_models,reference,5,translation_unit,varchar(8),NO,,,
-hand_models,reference,6,angle_unit,varchar(8),NO,,,
-hand_models,reference,7,quaternion_order,varchar(8),NO,,,
-hand_models,reference,8,mjcf_model_file,varchar(255),NO,,,
-hand_models,reference,9,mjcf_model_commit,varchar(64),NO,,,
-hand_models,reference,10,synthesis_model_file,varchar(255),YES,,,
+hand_joints,reference,4,mjcf_lower_rad,double,YES,,,joint lower limit in radians from the contract's MJCF model
+hand_joints,reference,5,mjcf_upper_rad,double,YES,,,joint upper limit in radians from the contract's MJCF model
+hand_joints,reference,6,synthesis_joint_name,varchar(64),YES,,,joint name in the model BODex used for synthesis; NULL until the contract's supplied rows are available
+hand_joints,reference,7,synthesis_lower_rad,double,YES,,,synthesis-model lower limit (rad); NULL until supplied (see docs/decisions.md)
+hand_joints,reference,8,synthesis_upper_rad,double,YES,,,synthesis-model upper limit (rad); NULL until supplied (see docs/decisions.md)
+hand_models,reference,1,gripper_id,varchar(32),NO,PK,grippers.gripper_id,dexterous hand (FK grippers)
+hand_models,reference,2,n_joints,smallint,NO,,,number of joints (length of joint_values)
+hand_models,reference,3,config_width,smallint,NO,,,columns per configuration in the source: 7 + n_joints
+hand_models,reference,4,root_layout,varchar(32),NO,,,"order of the root values: 'tx,ty,tz,qw,qx,qy,qz'"
+hand_models,reference,5,translation_unit,varchar(8),NO,,,unit of root translation: 'm'
+hand_models,reference,6,angle_unit,varchar(8),NO,,,unit of joint values: 'rad'
+hand_models,reference,7,quaternion_order,varchar(8),NO,,,'wxyz' (w first)
+hand_models,reference,8,mjcf_model_file,varchar(255),NO,,,relative path of the MJCF model in DexGraspBench
+hand_models,reference,9,mjcf_model_commit,varchar(64),NO,,,DexGraspBench commit the MJCF was taken from (d9ea6cf)
+hand_models,reference,10,synthesis_model_file,varchar(255),YES,,,model file BODex used for synthesis; NULL until the contract's supplied rows are available
 ingest_run_files,provenance,1,ingest_run_id,char(36),NO,PK,ingest_runs.ingest_run_id,UUIDv4 of the ingest run that loaded the row (FK ingest_runs)
-ingest_run_files,provenance,2,relative_path,varchar(512),NO,PK,,
-ingest_run_files,provenance,3,sha256,char(64),NO,,,
-ingest_run_files,provenance,4,size_bytes,bigint,NO,,,
-ingest_run_files,provenance,5,rows_parsed,bigint,NO,,,
-ingest_run_files,provenance,6,rows_loaded,bigint,NO,,,
-ingest_run_files,provenance,7,rows_rejected,bigint,NO,,,
-ingest_run_files,provenance,8,reject_reason,varchar(1024),YES,,,
+ingest_run_files,provenance,2,relative_path,varchar(512),NO,PK,,relative path of a file read by this run (relative to the data root)
+ingest_run_files,provenance,3,sha256,char(64),NO,,,SHA-256 of the file when this run read it; a change on rerun stops the import
+ingest_run_files,provenance,4,size_bytes,bigint,NO,,,file size in bytes when read
+ingest_run_files,provenance,5,rows_parsed,bigint,NO,,,source rows read from this file (all teams' rows)
+ingest_run_files,provenance,6,rows_loaded,bigint,NO,,,allocated rows from this file that were stored
+ingest_run_files,provenance,7,rows_rejected,bigint,NO,,,allocated rows from this file that could not be stored (see rejection log)
+ingest_run_files,provenance,8,reject_reason,varchar(1024),YES,,,why rows were rejected; NULL when none
 ingest_runs,provenance,1,ingest_run_id,char(36),NO,PK,,"UUIDv4, lowercase"
-ingest_runs,provenance,2,script_name,varchar(128),NO,,,
+ingest_runs,provenance,2,script_name,varchar(128),NO,,,importer that ran (etl/import_dexnet.py)
 ingest_runs,provenance,3,script_version,varchar(64),NO,,,git commit hash
-ingest_runs,provenance,4,started_at_utc,datetime(6),NO,,,
-ingest_runs,provenance,5,finished_at_utc,datetime(6),YES,,,
-ingest_runs,provenance,6,mysql_version,varchar(64),NO,,,
-ingest_runs,provenance,7,status,varchar(16),NO,,,
-ingest_runs,provenance,8,rows_parsed,bigint,NO,,,
-ingest_runs,provenance,9,rows_loaded,bigint,NO,,,
-ingest_runs,provenance,10,rows_rejected,bigint,NO,,,
-ingest_runs,provenance,11,validation_summary,json,YES,,,
+ingest_runs,provenance,4,started_at_utc,datetime(6),NO,,,"run start time, UTC"
+ingest_runs,provenance,5,finished_at_utc,datetime(6),YES,,,"run end time, UTC; NULL while running or if it crashed"
+ingest_runs,provenance,6,mysql_version,varchar(64),NO,,,server version the run wrote to
+ingest_runs,provenance,7,status,varchar(16),NO,,,"running, succeeded or failed"
+ingest_runs,provenance,8,rows_parsed,bigint,NO,,,datapoints read from the archive in this run
+ingest_runs,provenance,9,rows_loaded,bigint,NO,,,allocated datapoints present after this run
+ingest_runs,provenance,10,rows_rejected,bigint,NO,,,allocated datapoints this run could not store
+ingest_runs,provenance,11,validation_summary,json,YES,,,JSON result of etl/validate.py for this run (pass + hard-check counts)
 metric_definitions,reference,1,metric_id,int,NO,PK,,internal only
-metric_definitions,reference,2,metric_name,varchar(64),NO,UK,,
-metric_definitions,reference,3,dataset_code,varchar(16),NO,index,dataset_sources.dataset_code,
-metric_definitions,reference,4,source_field,varchar(255),YES,,,
-metric_definitions,reference,5,meaning,varchar(1024),NO,,,
+metric_definitions,reference,2,metric_name,varchar(64),NO,UK,,"contract metric name, e.g. dexnet21_robust_epsilon"
+metric_definitions,reference,3,dataset_code,varchar(16),NO,index,dataset_sources.dataset_code,dataset the metric belongs to (FK dataset_sources)
+metric_definitions,reference,4,source_field,varchar(255),YES,,,"source tensor field the value comes from (labels, grasp_metrics, grasp_collision_metrics)"
+metric_definitions,reference,5,meaning,varchar(1024),NO,,,"what the value means, as the source documents it (the Dex-Net label is not success)"
 metric_definitions,reference,6,unit,varchar(32),NO,,,"as the contract records it: 'none', 'not stated', 'unknown'"
-metric_definitions,reference,7,preferred_direction,varchar(8),NO,,,
-metric_definitions,reference,8,invalid_sentinel,double,YES,,,
+metric_definitions,reference,7,preferred_direction,varchar(8),NO,,,"higher, lower, binary or none"
+metric_definitions,reference,8,invalid_sentinel,double,YES,,,"source value meaning 'invalid', if any"
 metric_definitions,reference,9,documented_threshold,double,YES,,,metadata only; never applied
-metric_definitions,reference,10,threshold_source,varchar(128),YES,,,
-metric_definitions,reference,11,positives_only,tinyint(1),NO,,,
-metric_definitions,reference,12,evaluation_method,varchar(512),YES,,,
+metric_definitions,reference,10,threshold_source,varchar(128),YES,,,documented threshold kept as metadata (Dex-Net: robust epsilon 0.002)
+metric_definitions,reference,11,positives_only,tinyint(1),NO,,,1 when the dataset released only passing grasps (BODex); 0 otherwise
+metric_definitions,reference,12,evaluation_method,varchar(512),YES,,,how the source computed the value (e.g. robust_ferrari_canny from config.yaml); NULL when undocumented
 object_physical_properties,data,1,object_id,bigint,NO,PK,objects.object_id,internal surrogate id of the object (never exported)
 object_physical_properties,data,2,source_variant_id,varchar(64),NO,PK,,Dex-Net: '' (empty string)
-object_physical_properties,data,3,property_name,varchar(16),NO,PK,,
-object_physical_properties,data,4,value,double,YES,,,
-object_physical_properties,data,5,value_json,json,YES,,,
-object_physical_properties,data,6,unit,varchar(32),YES,,,
-object_physical_properties,data,7,unit_status,varchar(32),NO,,,
-object_physical_properties,data,8,value_state,varchar(32),NO,,,
-object_physical_properties,data,9,source_field,varchar(255),YES,,,
-object_physical_properties,data,10,source_file_relpath,varchar(512),YES,,,
+object_physical_properties,data,3,property_name,varchar(16),NO,PK,,"mass, density or friction (exactly 3 rows per object)"
+object_physical_properties,data,4,value,double,YES,,,numeric value from the source; NULL for Dex-Net (never invented)
+object_physical_properties,data,5,value_json,json,YES,,,structured value from the source; NULL for Dex-Net
+object_physical_properties,data,6,unit,varchar(32),YES,,,unit stated by the source; NULL when not stated
+object_physical_properties,data,7,unit_status,varchar(32),NO,,,'not_stated_in_source' when the source documents no unit
+object_physical_properties,data,8,value_state,varchar(32),NO,,,'not_provided_by_source' for Dex-Net (§12.6)
+object_physical_properties,data,9,source_field,varchar(255),YES,,,source field the value came from; NULL when there is none
+object_physical_properties,data,10,source_file_relpath,varchar(512),YES,,,relative path of the file the value came from; NULL when there is none
 object_physical_properties,data,11,ingest_run_id,char(36),NO,index,ingest_runs.ingest_run_id,UUIDv4 of the ingest run that loaded the row (FK ingest_runs)
 objects,data,1,object_id,bigint,NO,PK,,internal only
-objects,data,2,dataset_code,varchar(16),NO,index,dataset_sources.dataset_code,
+objects,data,2,dataset_code,varchar(16),NO,index,dataset_sources.dataset_code,dataset (FK dataset_sources); with source_object_id the natural key
 objects,data,3,source_object_id,varchar(255),NO,,,"Dex-Net: grasped_obj_keys value, verbatim"
-objects,data,4,source_category,varchar(255),YES,,,
-objects,data,5,geometry_reference,varchar(512),YES,,,
+objects,data,4,source_category,varchar(255),YES,,,object category from the source; NULL (Dex-Net 2.1 has none)
+objects,data,5,geometry_reference,varchar(512),YES,,,where the geometry lives; NULL because Dex-Net meshes are not distributed (see asset_files kind 'mesh')
 objects,data,6,ingest_run_id,char(36),NO,index,ingest_runs.ingest_run_id,UUIDv4 of the ingest run that loaded the row (FK ingest_runs)
 observations,data,1,observation_id,bigint,NO,PK,,internal only
 observations,data,2,scene_id,bigint,NO,index,scenes.scene_id,internal surrogate id of the scene (never exported)
-observations,data,3,source_observation_ref,varchar(64),NO,UK,,
-observations,data,4,source_subset,varchar(32),NO,index,,
-observations,data,5,tensor_file_number,int,NO,,,
-observations,data,6,tensor_row_index,int,NO,,,
-observations,data,7,traj_id,int,YES,,,
-observations,data,8,camera,varchar(32),NO,,,
-observations,data,9,depth_asset_file_id,bigint,YES,index,asset_files.asset_file_id,
+observations,data,3,source_observation_ref,varchar(64),NO,UK,,contract observation id <subset>:<NNNNN>:<row> (same as the grasp id for Dex-Net)
+observations,data,4,source_subset,varchar(32),NO,index,,"Dex-Net subset: dexnet_2.1_eps_10, _50 or _90"
+observations,data,5,tensor_file_number,int,NO,,,NNNNN of the tensor files holding this datapoint
+observations,data,6,tensor_row_index,int,NO,,,0-based row inside those tensor files
+observations,data,7,traj_id,int,YES,,,source traj_ids value for the datapoint
+observations,data,8,camera,varchar(32),NO,,,camera code: 'dexnet21_rendered'
+observations,data,9,depth_asset_file_id,bigint,YES,index,asset_files.asset_file_id,depth tensor file of this datapoint (FK asset_files)
 observations,data,10,depth_relpath,varchar(512),NO,,,depth_ims_tf_table_NNNNN.npz (row = tensor_row_index)
 observations,data,11,camera_intrinsics_json,json,YES,,,"camera_intrs row, verbatim"
 observations,data,12,camera_pose_json,json,YES,,,"camera_poses row, verbatim (frame undocumented)"
 observations,data,13,ingest_run_id,char(36),NO,index,ingest_runs.ingest_run_id,UUIDv4 of the ingest run that loaded the row (FK ingest_runs)
 scene_objects,data,1,scene_id,bigint,NO,PK,scenes.scene_id,internal surrogate id of the scene (never exported)
 scene_objects,data,2,object_id,bigint,NO,PK,objects.object_id,internal surrogate id of the object (never exported)
-scene_objects,data,3,membership_basis,varchar(32),NO,,,
+scene_objects,data,3,membership_basis,varchar(32),NO,,,why the object is in the scene: 'grasped_in_datapoint' (contract §12.7)
 scene_objects,data,4,source_object_index,int,YES,,,always NULL in contract v1.1
 scene_objects,data,5,ingest_run_id,char(36),NO,index,ingest_runs.ingest_run_id,UUIDv4 of the ingest run that loaded the row (FK ingest_runs)
 scenes,data,1,scene_id,bigint,NO,PK,,internal only
-scenes,data,2,dataset_code,varchar(16),NO,index,dataset_sources.dataset_code,
-scenes,data,3,source_scene_id,varchar(255),NO,,,
-scenes,data,4,scene_kind,varchar(32),NO,,,
-scenes,data,5,source_subset,varchar(32),NO,,,
-scenes,data,6,source_pile_id,int,NO,,,
+scenes,data,2,dataset_code,varchar(16),NO,index,dataset_sources.dataset_code,dataset (FK dataset_sources)
+scenes,data,3,source_scene_id,varchar(255),NO,,,contract scene id <subset>:pile_<id>
+scenes,data,4,scene_kind,varchar(32),NO,,,'dexnet21_pile'
+scenes,data,5,source_subset,varchar(32),NO,,,Dex-Net subset the pile belongs to
+scenes,data,6,source_pile_id,int,NO,,,pile id from the source pile_ids tensor
 scenes,data,7,source_member_keys,text,YES,,,"pile_id_mappings.json key, verbatim (never split on '_')"
 scenes,data,8,ingest_run_id,char(36),NO,index,ingest_runs.ingest_run_id,UUIDv4 of the ingest run that loaded the row (FK ingest_runs)
-simulation_protocols,reference,1,protocol_id,varchar(64),NO,PK,,
-simulation_protocols,reference,2,dataset_code,varchar(16),NO,index,dataset_sources.dataset_code,
-simulation_protocols,reference,3,source,varchar(128),NO,,,
-simulation_protocols,reference,4,protocol_role,varchar(16),NO,,,
-simulation_protocols,reference,5,object_mass_kg,double,YES,,,
-simulation_protocols,reference,6,mass_status,varchar(16),NO,,,
-simulation_protocols,reference,7,position_threshold_m,double,YES,,,
-simulation_protocols,reference,8,angle_threshold_deg,double,YES,,,
-simulation_protocols,reference,9,notes,varchar(512),YES,,,
+simulation_protocols,reference,1,protocol_id,varchar(64),NO,PK,,contract protocol id (BODex reference rows)
+simulation_protocols,reference,2,dataset_code,varchar(16),NO,index,dataset_sources.dataset_code,dataset (FK dataset_sources)
+simulation_protocols,reference,3,source,varchar(128),NO,,,where the protocol is documented
+simulation_protocols,reference,4,protocol_role,varchar(16),NO,,,what the protocol is used for
+simulation_protocols,reference,5,object_mass_kg,double,YES,,,"object mass used in simulation, if stated"
+simulation_protocols,reference,6,mass_status,varchar(16),NO,,,whether the mass is confirmed (contract: unconfirmed for BODex)
+simulation_protocols,reference,7,position_threshold_m,double,YES,,,position tolerance in metres
+simulation_protocols,reference,8,angle_threshold_deg,double,YES,,,angle tolerance in degrees
+simulation_protocols,reference,9,notes,varchar(512),YES,,,free-text notes from the contract
 split_assignments,data,1,object_id,bigint,NO,PK,objects.object_id,internal surrogate id of the object (never exported)
-split_assignments,data,2,split,varchar(8),NO,,,
-split_assignments,data,3,split_origin,varchar(64),NO,,,
+split_assignments,data,2,split,varchar(8),NO,,,"train, val or test, exactly as assigned in team_4.csv"
+split_assignments,data,3,split_origin,varchar(64),NO,,,'primary_object_split_v1' (instructor's assignment)
 split_assignments,data,4,source_official_split,varchar(8),YES,,,BODex only; NULL for Dex-Net
 split_assignments,data,5,ingest_run_id,char(36),NO,index,ingest_runs.ingest_run_id,UUIDv4 of the ingest run that loaded the row (FK ingest_runs)
 team_allocation,team (instructor allocation),1,object_id,bigint,NO,PK,objects.object_id,internal surrogate id of the object (never exported)
-team_allocation,team (instructor allocation),2,team,tinyint,NO,,,
-team_allocation,team (instructor allocation),3,unit_type,varchar(32),NO,,,
-team_allocation,team (instructor allocation),4,est_datapoints,int,NO,,,
-team_allocation,team (instructor allocation),5,priority_rank,int,YES,,,
-team_allocation,team (instructor allocation),6,tier,varchar(16),NO,,,
-team_allocation,team (instructor allocation),7,source_file,varchar(512),NO,,,
-team_allocation,team (instructor allocation),8,mesh_reference,varchar(512),YES,,,
-team_allocation,team (instructor allocation),9,category_note,varchar(255),YES,,,
-team_allocation,team (instructor allocation),10,note,varchar(1024),YES,,,
+team_allocation,team (instructor allocation),2,team,tinyint,NO,,,team number from team_4.csv (4)
+team_allocation,team (instructor allocation),3,unit_type,varchar(32),NO,,,allocation unit ('object')
+team_allocation,team (instructor allocation),4,est_datapoints,int,NO,,,allocated datapoint count for the object (est_grasps); loaded count must equal it
+team_allocation,team (instructor allocation),5,priority_rank,int,YES,,,instructor's priority rank
+team_allocation,team (instructor allocation),6,tier,varchar(16),NO,,,instructor's tier ('required')
+team_allocation,team (instructor allocation),7,source_file,varchar(512),NO,,,"source file pattern from team_4.csv, verbatim"
+team_allocation,team (instructor allocation),8,mesh_reference,varchar(512),YES,,,"mesh reference from team_4.csv, verbatim (not distributed)"
+team_allocation,team (instructor allocation),9,category_note,varchar(255),YES,,,"category column from team_4.csv, verbatim"
+team_allocation,team (instructor allocation),10,note,varchar(1024),YES,,,"note column from team_4.csv, verbatim (per-subset counts and label meaning)"
 team_allocation,team (instructor allocation),11,ingest_run_id,char(36),NO,index,ingest_runs.ingest_run_id,UUIDv4 of the ingest run that loaded the row (FK ingest_runs)
-validity_checks,reference,1,check_code,varchar(64),NO,PK,,
+validity_checks,reference,1,check_code,varchar(64),NO,PK,,"contract check code, e.g. load_pose_finite"
 validity_checks,reference,2,dataset_code,varchar(16),YES,,,NULL = all datasets
-validity_checks,reference,3,check_origin,varchar(16),NO,,,
-validity_checks,reference,4,scene_specific,tinyint(1),NO,,,
-validity_checks,reference,5,fails_when,varchar(512),NO,,,
+validity_checks,reference,3,check_origin,varchar(16),NO,,,'load_time' (computed by our import) or 'source' (a flag shipped with the data)
+validity_checks,reference,4,scene_specific,tinyint(1),NO,,,1 when the check applies per scene (part of the flag key with scene_key)
+validity_checks,reference,5,fails_when,varchar(512),NO,,,condition that makes the check fail

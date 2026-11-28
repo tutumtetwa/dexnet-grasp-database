@@ -177,7 +177,7 @@ def test_end_to_end_idempotent(tmp_path, monkeypatch):
     assert len(fails) == 1 and "SYN_" in fails[0]
 
     out = tmp_path / "exports"
-    assert export.main(["--out", str(out)]) == 0
+    assert export.main(["--out", str(out), "--report", str(tmp_path / "v.md"), "--log", str(tmp_path / "log.csv")]) == 0
     rows = lambda n: list(csv.reader(open(out / n)))
     assert len(rows("grasp_configurations_export.csv")) == 1          # header only for Dex-Net
     assert len(rows("export_manifest.csv")) == 1 + 18

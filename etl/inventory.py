@@ -3,7 +3,8 @@
     python -m etl.inventory --data-root data/dexnet --allocation allocation/team_4.csv \
         --archive data/dexnet_download/dexnet_2.1.zip --out docs/source_inventory.csv
 
-Read-only (no database). TODO(template): match SOURCE_INVENTORY_TEMPLATE.csv columns.
+Read-only (no database). Columns cover §18's inventory fields (source files, version, URL, SHA-256, size);
+the SOURCE_INVENTORY_TEMPLATE.csv file itself wasn't in our materials, so swap its header in if it arrives.
 """
 from __future__ import annotations
 
@@ -30,7 +31,7 @@ def main(argv=None) -> int:
     ap.add_argument("--data-root", required=True, type=Path)
     ap.add_argument("--allocation", required=True, type=Path)
     ap.add_argument("--archive", type=Path, help="outer dexnet_2.1.zip (optional, checksummed)")
-    ap.add_argument("--out", type=Path, default=Path("docs/SOURCE_INVENTORY.csv"))
+    ap.add_argument("--out", type=Path, default=Path(__file__).resolve().parent.parent / "docs" / "SOURCE_INVENTORY.csv")
     args = ap.parse_args(argv)
     ours = {a["oid"] for a in read_allocation(args.allocation)}
     rows = []

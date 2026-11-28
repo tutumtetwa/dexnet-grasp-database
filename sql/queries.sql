@@ -89,39 +89,63 @@ HAVING n_property_rows <> 3;
 SELECT metric_name, unit, preferred_direction FROM metric_definitions
 WHERE dataset_code = 'dexnet21' AND unit IN ('not stated', 'unknown');
 
--- E5. grasp poses with an unknown frame or unit (counts by value; 'unknown' is the contract's marker)
-SELECT pose_representation, pose_from_frame, pose_to_frame, translation_unit, COUNT(*) AS n_grasps
-FROM grasps
-GROUP BY pose_representation, pose_from_frame, pose_to_frame, translation_unit;
+-- E4. grasp poses whose frame or unit is 'unknown' (contract marker), by dataset.
+--     Expected for Team 4: 0 rows. Dex-Net poses record gripper -> depth_image in px
+--     (docs/decisions.md #2); the depth and angle units are named in pose_params_json keys.
+SELECT g.dataset_code, g.pose_from_frame, g.pose_to_frame, g.translation_unit, COUNT(*) AS n_grasps
+FROM grasps g
+WHERE 'unknown' IN (g.pose_from_frame, g.pose_to_frame, g.translation_unit)
+GROUP BY g.dataset_code, g.pose_from_frame, g.pose_to_frame, g.translation_unit;
 
--- E4. observations whose camera frame is undocumented (camera_poses order not in README)
-SELECT COUNT(*) AS observations_with_undocumented_camera_pose_frame
-FROM observations WHERE camera_pose_json IS NOT NULL;
+-- E5. observations whose camera pose frame is undocumented (the README doesn't define the
+--     7-value camera_poses order), plus objects whose mesh asset is missing.
+--     Expected for Team 4: 76,918 observations and 729 objects (both documented in docs/data_quality.md).
+SELECT 'observations: camera_pose frame undocumented' AS gap, COUNT(*) AS n
+FROM observations WHERE camera_pose_json IS NOT NULL
+UNION ALL
+SELECT 'objects: mesh asset missing', COUNT(DISTINCT a.object_id)
+FROM asset_files a WHERE a.asset_kind = 'mesh' AND a.access_status IN ('missing', 'not_downloaded');
 
 -- ---------------------------------------------------------------------
 -- F. Duplicate keys; missing ingest lineage; (BODex != 3 stages: contract check, 0 for Dex-Net)
 -- ---------------------------------------------------------------------
--- F1. duplicate natural keys (should return 0 rows; UNIQUE key also enforces it)
-SELECT o.dataset_code, o.source_object_id, g.source_grasp_id, COUNT(*) AS n
-FROM grasps g JOIN objects o USING (object_id)
-GROUP BY o.dataset_code, o.source_object_id, g.source_grasp_id
+-- F1. duplicate contract natural keys (dataset_code, source_grasp_id). Expected: 0 rows
+--     (UNIQUE uq_gr_nk also enforces it).
+SELECT g.dataset_code, g.source_grasp_id, COUNT(*) AS n
+FROM grasps g
+GROUP BY g.dataset_code, g.source_grasp_id
 HAVING n > 1;
 
--- F2. rows whose ingest_run_id points nowhere, and grasps whose file is unrecorded (all 0)
-SELECT 'grasps' AS tbl, COUNT(*) AS n_orphans FROM grasps x
+-- F2. rows in every data table whose ingest_run_id points nowhere. Expected: 12 rows, all n_orphans = 0.
+SELECT 'objects' AS tbl, COUNT(*) AS n_orphans FROM objects x
   LEFT JOIN ingest_runs r USING (ingest_run_id) WHERE r.ingest_run_id IS NULL
-UNION ALL SELECT 'grasp_metrics', COUNT(*) FROM grasp_metrics x
+UNION ALL SELECT 'team_allocation', COUNT(*) FROM team_allocation x
   LEFT JOIN ingest_runs r USING (ingest_run_id) WHERE r.ingest_run_id IS NULL
-UNION ALL SELECT 'grasp_planar_poses', COUNT(*) FROM grasp_planar_poses x
+UNION ALL SELECT 'split_assignments', COUNT(*) FROM split_assignments x
   LEFT JOIN ingest_runs r USING (ingest_run_id) WHERE r.ingest_run_id IS NULL
-UNION ALL SELECT 'observations', COUNT(*) FROM observations x
+UNION ALL SELECT 'object_physical_properties', COUNT(*) FROM object_physical_properties x
   LEFT JOIN ingest_runs r USING (ingest_run_id) WHERE r.ingest_run_id IS NULL
 UNION ALL SELECT 'scenes', COUNT(*) FROM scenes x
   LEFT JOIN ingest_runs r USING (ingest_run_id) WHERE r.ingest_run_id IS NULL
-UNION ALL SELECT 'objects', COUNT(*) FROM objects x
+UNION ALL SELECT 'scene_objects', COUNT(*) FROM scene_objects x
   LEFT JOIN ingest_runs r USING (ingest_run_id) WHERE r.ingest_run_id IS NULL
-UNION ALL SELECT 'grasp file not in ingest_run_files', COUNT(*) FROM grasps g
-  WHERE NOT EXISTS (SELECT 1 FROM ingest_run_files f WHERE f.relative_path = g.source_file_relpath);
+UNION ALL SELECT 'observations', COUNT(*) FROM observations x
+  LEFT JOIN ingest_runs r USING (ingest_run_id) WHERE r.ingest_run_id IS NULL
+UNION ALL SELECT 'grasps', COUNT(*) FROM grasps x
+  LEFT JOIN ingest_runs r USING (ingest_run_id) WHERE r.ingest_run_id IS NULL
+UNION ALL SELECT 'grasp_planar_poses', COUNT(*) FROM grasp_planar_poses x
+  LEFT JOIN ingest_runs r USING (ingest_run_id) WHERE r.ingest_run_id IS NULL
+UNION ALL SELECT 'grasp_metrics', COUNT(*) FROM grasp_metrics x
+  LEFT JOIN ingest_runs r USING (ingest_run_id) WHERE r.ingest_run_id IS NULL
+UNION ALL SELECT 'grasp_validity_flags', COUNT(*) FROM grasp_validity_flags x
+  LEFT JOIN ingest_runs r USING (ingest_run_id) WHERE r.ingest_run_id IS NULL
+UNION ALL SELECT 'asset_files', COUNT(*) FROM asset_files x
+  LEFT JOIN ingest_runs r USING (ingest_run_id) WHERE r.ingest_run_id IS NULL;
+
+-- F2b. grasp source files that no ingest run recorded with a SHA-256. Expected: 0.
+SELECT COUNT(DISTINCT g.source_file_relpath) AS unrecorded_source_files
+FROM grasps g
+WHERE NOT EXISTS (SELECT 1 FROM ingest_run_files f WHERE f.relative_path = g.source_file_relpath);
 
 -- F3. BODex grasps without exactly 3 stages (contract check; 0 for Dex-Net)
 SELECT COUNT(*) AS bodex_grasps_without_3_stages FROM (

@@ -34,5 +34,5 @@ Each member adds their own entries, in their own words, with evidence (commit ha
 | 2026-11-09 | Tutu | Repo scaffold: schema, reference seed, ETL framework, validation, export, queries, docs, tests | (pre-repo) |
 | 2026-11-12 | Tutu | Allocation received (Team 4, Dex-Net 2.1). Dex-Net importer, inventory, queries, docs; full load 76,918/76,918, validation PASS, exports | commits 4c6e1f6, 75b9bd7 |
 | 2026-11-12 | Tutu | Aligned schema, IDs, vocabulary and the six export headers with contract v1.1 (Project Instructions §12, §16); data dictionary, validation log, group report | commit 4178bf0 |
-| 2026-11-12 | Eyael, Tutu, Saron | Nov 12 milestone presentation (slides 1–3 / 4–5 / 6–9) | slides at cs430-bodex-milestone.vercel.app |
+| 2026-11-12 | Eyael, Tutu, Saron | Nov 12 milestone presentation (slides 1–3 / 4–5 / 6–9) | slides at cs430-bodex-milestone.vercel.app (the project name is left over from setup; the deck covers Dex-Net 2.1) |
 | 2026-11-27 | Tutu | Matched the §18.1 folder tree (`schema/`, `docs/GROUP_CONTRIBUTIONS.md`), added `docs/QUALITY_CHECKLIST.md` (§19) and the exported-stage counts, fixed `pytest` from a fresh clone (`pytest.ini`), reran the full load and the fresh-rebuild test | see `git log` for 2026-11-27 |

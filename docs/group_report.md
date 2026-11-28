@@ -17,7 +17,7 @@ The schema implements the contract's 20 logical tables and adds two team tables 
 
 **The joins.** A grasp references its object and gripper. Its datapoint is an observation, which references its pile (scene) and the depth tensor asset. Objects join to their split, so the split is inherited by every grasp and never copied. Metrics are long form, one row per (grasp, metric) with the meaning held in `metric_definitions`, so three differently meant values can't be mixed into one column.
 
-**3NF.** Every non-key column depends on the whole key and nothing else (`docs/design_3nf.md`). The split depends on the object, pile facts on the pile, camera data on the observation, and metric semantics on the metric definition. Each of those lives in its own table, with no transitive dependency through a grasp.
+**3NF.** Every non-key column depends on the whole key and nothing else (`docs/design_3nf.md`). The split depends on the object, pile facts on the pile, camera data on the observation, and metric semantics on the metric definition. Each of those lives in its own table. Four provenance columns are repeated on purpose because the contract defines them for every dataset; each has a hard check that keeps it equal to its source column (`docs/design_3nf.md`).
 
 ## 3. Import and provenance
 
@@ -48,7 +48,7 @@ No query averages across metrics or turns them into a score. The planner's share
 
 ## 7. Reproducibility
 
-`README.md` alone rebuilds everything: download, checksum, extract, build, import, validate, query, export. The committed outputs come from a fresh rebuild at a tagged commit. Each ingest run's `script_version` is that git commit.
+`README.md` alone rebuilds everything: download, checksum, extract, build, import, validate, query, export. The committed outputs come from a rebuild on a clean working tree at the commit tagged `reference-run`, and each ingest run's `script_version` is that commit's hash.
 
 ## 8. What we don't claim
 

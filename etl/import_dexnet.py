@@ -40,6 +40,7 @@ CAMERA = "dexnet21_rendered"
 SPLIT_ORIGIN = "primary_object_split_v1"
 NO_VARIANT = ""                     # contract §12.6: Dex-Net source_variant_id is the empty string
 PROPERTIES = ("mass", "density", "friction")
+MESH_DB = "gqcnn_train_dataset_3dnet_kit.hdf5"   # named in team_4.csv mesh_reference; not in the archive
 REJECTION_LOG = REPO_ROOT / "docs" / "rejection_log.csv"
 
 
@@ -159,6 +160,14 @@ def upsert_allocation(cur, run_id: str, alloc: list[dict]) -> dict[str, int]:
         " VALUES (%s,%s,%s,NULL,NULL,NULL,'not_stated_in_source','not_provided_by_source',NULL,NULL,%s)"
         " ON DUPLICATE KEY UPDATE object_id = object_id",
         [(ids[a["oid"]], NO_VARIANT, p, run_id) for a in alloc for p in PROPERTIES])
+    # Each object's mesh lives in the Dex-Net mesh database, which is not distributed (team_N.csv mesh_reference).
+    # Record it as a missing asset so the gap is queryable (§19 "missing external assets are flagged").
+    cur.executemany(
+        "INSERT INTO asset_files (dataset_code, object_id, asset_kind, original_location, relative_path, sha256,"
+        " size_bytes, access_status, ingest_run_id) VALUES (%s,%s,'mesh',%s,%s,NULL,NULL,'missing',%s)"
+        " ON DUPLICATE KEY UPDATE asset_file_id = asset_file_id",
+        [(DATASET, ids[a["oid"]], f"{MESH_DB}::{a['oid']} (not distributed)", f"{MESH_DB}/{a['oid']}", run_id)
+         for a in alloc])
     return ids
 
 
@@ -214,15 +223,21 @@ def load_group(cur, run: IngestRun, rec: FileRecorder, root: Path, g: dp.FileGro
     obs_of = dict(cur.fetchall())
 
     cur.executemany(
-        "INSERT INTO grasps (object_id, source_grasp_id, gripper_id, pose_representation, pose_from_frame, pose_to_frame,"
+        "INSERT INTO grasps (dataset_code, object_id, source_grasp_id, gripper_id, pose_representation, pose_from_frame, pose_to_frame,"
         " translation_unit, pose_matrix_json, pose_params_json, source_variant, source_file_relpath, source_row_index,"
-        " observation_id, ingest_run_id) VALUES (%s,%s,%s,%s,%s,%s,%s,NULL,%s,%s,%s,%s,%s,%s)"
+        " observation_id, ingest_run_id) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,NULL,%s,%s,%s,%s,%s,%s)"
         " ON DUPLICATE KEY UPDATE grasp_id = grasp_id",
-        [(ids[g.keys[i]], sgid[i], GRIPPER, POSE_REPR, POSE_FROM, POSE_TO, POSE_UNIT, dp.pose_params_json(hp[i]),
+        [(DATASET, ids[g.keys[i]], sgid[i], GRIPPER, POSE_REPR, POSE_FROM, POSE_TO, POSE_UNIT, dp.pose_params_json(hp[i]),
           g.subset, hp_rel, i, obs_of[sgid[i]], run.id) for i in keep])
-    cur.execute(f"SELECT source_grasp_id, grasp_id FROM grasps WHERE source_grasp_id IN ({ph})",
-                [sgid[i] for i in keep])
-    gid = dict(cur.fetchall())
+    cur.execute(f"SELECT source_grasp_id, grasp_id, object_id, observation_id FROM grasps"
+                f" WHERE dataset_code = %s AND source_grasp_id IN ({ph})", [DATASET] + [sgid[i] for i in keep])
+    found = cur.fetchall()
+    gid = {r[0]: r[1] for r in found}
+    # A rerun may meet an existing natural key, but it must describe the same grasp: fail loudly otherwise (§12.5).
+    want = {sgid[i]: (ids[g.keys[i]], obs_of[sgid[i]]) for i in keep}
+    clash = [r[0] for r in found if (r[2], r[3]) != want[r[0]]]
+    if clash:
+        raise SystemExit(f"natural key reused for a different grasp: {clash[:3]} (rebuild with etl.build_db)")
 
     cur.executemany(
         "INSERT INTO grasp_planar_poses (grasp_id, center_row_px, center_col_px, depth_m, axis_angle_rad,"

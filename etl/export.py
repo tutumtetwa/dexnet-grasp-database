@@ -4,7 +4,7 @@
 
 * Header = the first line of templates/RESEARCH_EXPORT_*_TEMPLATE.csv, copied
   exactly. A template column missing from the view is a hard error.
-* UTF-8, header row, commas; empty field = NULL; Python repr for doubles (no rounding).
+* Rows ordered by the natural key. UTF-8, header row, commas; empty field = NULL; Python repr for doubles (no rounding).
 * After writing: header must equal the template byte-for-byte, the row count must
   equal the view, natural keys must be unique, every ingest_run_id must resolve,
   and no key column may hold a bare integer (surrogate id leak).
@@ -67,7 +67,7 @@ def template_header_line(name: str) -> str:
     return path.read_text(encoding="utf-8").splitlines()[0]
 
 
-def export_one(conn, out: Path, name: str, view: str, template: str) -> int:
+def export_one(conn, out: Path, name: str, view: str, template: str, keys: tuple[str, ...]) -> int:
     line = template_header_line(template)
     header = next(csv.reader([line]))
     with conn.cursor() as cur:
@@ -81,7 +81,9 @@ def export_one(conn, out: Path, name: str, view: str, template: str) -> int:
     with conn.cursor(pymysql.cursors.SSCursor) as cur, open(out / name, "w", newline="", encoding="utf-8") as f:
         f.write(line + "\n")                       # exact template header line
         w = csv.writer(f, lineterminator="\n")
-        cur.execute(f"SELECT {', '.join(f'`{c}`' for c in header)} FROM {view}")
+        # Deterministic row order (natural key), so a second export is byte-identical (§1 stage 10).
+        order = ", ".join(f"`{c}`" for c in keys)
+        cur.execute(f"SELECT {', '.join(f'`{c}`' for c in header)} FROM {view} ORDER BY {order}")
         for row in cur:
             w.writerow([fmt(v) for v in row])
             n += 1
@@ -157,7 +159,7 @@ def main(argv=None) -> int:
     failed = False
     results = []
     for name, (view, template, keys) in EXPORTS.items():
-        n = export_one(conn, args.out, name, view, template)
+        n = export_one(conn, args.out, name, view, template, keys)
         problems = verify(conn, args.out, name, view, template, keys)
         print(f"{name:34s} {n:>10,d} rows  header=template  {'OK' if not problems else 'FAIL: ' + '; '.join(problems)}")
         failed |= bool(problems)

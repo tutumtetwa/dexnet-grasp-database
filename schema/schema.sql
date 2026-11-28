@@ -297,6 +297,7 @@ CREATE TABLE observations (
 
 CREATE TABLE grasps (
     grasp_id              BIGINT        NOT NULL AUTO_INCREMENT,  -- internal only
+    dataset_code          VARCHAR(16)   NOT NULL,   -- with source_grasp_id: the contract natural key (§11.1)
     object_id             BIGINT        NOT NULL,
     source_grasp_id       VARCHAR(255)  NOT NULL,   -- dexnet21: <subset>:<NNNNN>:<row>
     gripper_id            VARCHAR(32)   NOT NULL,
@@ -312,9 +313,11 @@ CREATE TABLE grasps (
     observation_id        BIGINT        NULL,       -- required for Dex-Net
     ingest_run_id         CHAR(36)      NOT NULL,
     PRIMARY KEY (grasp_id),
-    UNIQUE KEY uq_gr_nk (object_id, source_grasp_id),
-    KEY ix_gr_src (source_grasp_id),
+    UNIQUE KEY uq_gr_nk (dataset_code, source_grasp_id),
+    UNIQUE KEY uq_gr_obs (observation_id),            -- a Dex-Net datapoint holds exactly one grasp
+    KEY ix_gr_obj (object_id),
     KEY ix_gr_gripper (gripper_id),
+    CONSTRAINT fk_g_ds  FOREIGN KEY (dataset_code)   REFERENCES dataset_sources (dataset_code),
     CONSTRAINT fk_g_obj FOREIGN KEY (object_id)      REFERENCES objects (object_id),
     CONSTRAINT fk_g_gr  FOREIGN KEY (gripper_id)     REFERENCES grippers (gripper_id),
     CONSTRAINT fk_g_obs FOREIGN KEY (observation_id) REFERENCES observations (observation_id),

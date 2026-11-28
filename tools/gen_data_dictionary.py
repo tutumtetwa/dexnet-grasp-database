@@ -3,8 +3,8 @@
     python tools/gen_data_dictionary.py            # needs the built database
 
 Types, nullability and keys come from information_schema; the description is
-the trailing "-- comment" on the column's line in schema/schema.sql, or a table
-note when the column has none.
+the trailing "-- comment" on the column's line in schema/schema.sql, else
+tools/dictionary_descriptions.py. Fails if any column is left without one.
 """
 from __future__ import annotations
 
@@ -15,6 +15,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from etl.common import REPO_ROOT, connect  # noqa: E402
+from tools.dictionary_descriptions import D as DESCRIPTIONS  # noqa: E402
 
 TABLE_ROLE = {
     "dataset_sources": "reference", "grippers": "reference", "hand_models": "reference", "hand_joints": "reference",
@@ -59,16 +60,22 @@ def main() -> int:
         cur.execute("SELECT TABLE_NAME, TABLE_ROWS FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE()")
         _ = cur.fetchall()
     out = REPO_ROOT / "docs" / "DATA_DICTIONARY.csv"
+    missing: list[str] = []
     with open(out, "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f, lineterminator="\n")
         w.writerow(["table_name", "table_role", "column_position", "column_name", "data_type", "nullable",
                     "key", "references", "description"])
         for t, c, pos, typ, nullable, key in cols:
             role = TABLE_ROLE.get(t, "data" if t not in ("ingest_runs", "ingest_run_files") else "provenance")
-            desc = comments.get((t, c)) or GENERIC.get(c, "")
+            desc = comments.get((t, c)) or DESCRIPTIONS.get((t, c)) or GENERIC.get(c, "")
             w.writerow([t, role, pos, c, typ, nullable, {"PRI": "PK", "UNI": "UK", "MUL": "index"}.get(key, ""),
                         fks.get((t, c), ""), desc])
+            if not desc:
+                missing.append(f"{t}.{c}")
     print(f"{len(cols)} columns -> {out}")
+    if missing:
+        print(f"columns without a description: {missing}")
+        return 1
     return 0
 
 

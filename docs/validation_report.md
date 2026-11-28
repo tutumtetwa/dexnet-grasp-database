@@ -1,6 +1,6 @@
 # Validation report (Team 4, Dex-Net 2.1)
 
-Generated 2026-11-27T12:50:22Z by `etl/validate.py`. Overall: **PASS**.
+Generated 2026-11-28T19:04:13Z by `etl/validate.py`. Overall: **PASS**.
 
 Allocated datapoints (team_4.csv): **76,918** · loaded grasps: **76,918** · allocated objects: **729**
 
@@ -10,8 +10,7 @@ Allocated datapoints (team_4.csv): **76,918** · loaded grasps: **76,918** · al
 
 | ingest_run_id | status | started (UTC) | script version | parsed | loaded | rejected | files recorded |
 |---|---|---|---|---:|---:|---:|---:|
-| `510a3981-4612-4717-9a27-1e7883b87e26` | succeeded | 2026-11-27T12:46:03Z | 64b95da45e4a-dirty | 153,835 | 76,918 | 0 | 1,564 |
-| `d9a82ba3-4e4f-4880-8fa7-345db85525ed` | succeeded | 2026-11-27T12:48:14Z | 64b95da45e4a-dirty | 153,835 | 76,918 | 0 | 1,564 |
+| `8baa1741-bc6f-42c0-ad83-50180f50a91d` | succeeded | 2026-11-28T19:01:06Z | 90ee5f952fee-dirty | 153,835 | 76,918 | 0 | 1,564 |
 
 ## Table row counts
 
@@ -29,9 +28,9 @@ Allocated datapoints (team_4.csv): **76,918** · loaded grasps: **76,918** · al
 | grasp_metrics | 230,754 |
 | grasp_validity_flags | 153,836 |
 | grasp_configurations | 0 |
-| asset_files | 1,564 |
-| ingest_runs | 2 |
-| ingest_run_files | 3,128 |
+| asset_files | 2,293 |
+| ingest_runs | 1 |
+| ingest_run_files | 1,564 |
 
 | split | objects | grasps |
 |---|---:|---:|
@@ -57,6 +56,9 @@ Allocated datapoints (team_4.csv): **76,918** · loaded grasps: **76,918** · al
 | source_scene_id not in <subset>:pile_<id> form (contract §12.7) | 0 | pass |
 | observation ref differs from its grasp id or tensor position | 0 | pass |
 | controlled values outside the contract (gripper, pose, frames, scene kind, basis, camera) | 0 | pass |
+| grasp provenance columns disagree with its observation (variant, file, row) | 0 | pass |
+| observation depth_relpath differs from its asset_files row | 0 | pass |
+| grasp_planar_poses columns differ from pose_params_json | 0 | pass |
 | grasps without exactly 3 Dex-Net metric rows | 0 | pass |
 | supervisor label values other than 0/1 | 0 | pass |
 | metrics from another dataset attached to a Dex-Net grasp | 0 | pass |
@@ -69,6 +71,7 @@ Allocated datapoints (team_4.csv): **76,918** · loaded grasps: **76,918** · al
 | objects without exactly 3 physical-property rows | 0 | pass |
 | invented physical-property values (Dex-Net provides none) | 0 | pass |
 | observations whose depth tensor is not a recorded asset | 0 | pass |
+| objects without exactly one mesh asset row flagged missing (mesh database not distributed) | 0 | pass |
 | grasp source files not recorded in ingest_run_files | 0 | pass |
 | same file path with different SHA-256 across runs | 0 | pass |
 | data rows with dangling ingest_run_id | 0 | pass |
@@ -143,16 +146,3 @@ Notes:
 - The collision metric is undocumented, so it is stored under its own name with direction `none` and is never used as a validity flag.
 - Dex-Net has no per-object mass/density/friction: every object has 3 NULL rows with `not_provided_by_source`.
 - Details and decisions: docs/data_quality.md, docs/decisions.md.
-
-## Export stage (rows written per file)
-
-`exported` = data rows written to each CSV (header excluded); `expected` = rows in its export view.
-
-| file | expected (view) | exported | header = template | result |
-|---|---:|---:|---|---|
-| `export_manifest.csv` | 18 | 18 | yes | pass |
-| `object_properties_export.csv` | 9 | 9 | yes | pass |
-| `scene_links_export.csv` | 5 | 5 | yes | pass |
-| `grasp_validity_export.csv` | 12 | 12 | yes | pass |
-| `ingest_runs_export.csv` | 92 | 92 | yes | pass |
-| `grasp_configurations_export.csv` | 0 | 0 | yes | pass |

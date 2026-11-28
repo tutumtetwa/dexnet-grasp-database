@@ -1,6 +1,6 @@
 # Data-quality log (Team 4, Dex-Net 2.1)
 
-Every issue below was measured on **our loaded allocation** (76,918 datapoints, reference run of 2026-11-12) unless stated otherwise. We never change source values. We store them as given, flag them, and document them here.
+Every issue below was measured on **our loaded allocation** (76,918 datapoints, the committed reference run; see `docs/validation_report.md` for its date) unless stated otherwise. We never change source values. We store them as given, flag them, and document them here.
 
 | # | Issue | Evidence | Count | Decision |
 |---|---|---|---|---|

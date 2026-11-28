@@ -23,7 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 NAME = "team4_cs430_final"
 FORBIDDEN_SUFFIXES = (".npz", ".npy", ".h5", ".hdf5", ".zip", ".tar", ".gz", ".obj", ".stl")
-TEXT_SUFFIXES = (".md", ".py", ".sql", ".csv", ".txt", ".env", ".toml", ".yaml", ".yml", ".json", ".gitignore")
+TEXT_SUFFIXES = (".md", ".py", ".sql", ".csv", ".txt", ".env", ".toml", ".yaml", ".yml", ".json", ".gitignore", ".html", ".ini")
 EXPORT_TEMPLATES = {
     "export_manifest.csv": "RESEARCH_EXPORT_MANIFEST_TEMPLATE.csv",
     "object_properties_export.csv": "RESEARCH_EXPORT_OBJECT_PROPERTIES_TEMPLATE.csv",

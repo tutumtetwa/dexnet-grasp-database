@@ -9,7 +9,7 @@
 | 5 | Idempotent rerun demonstrated (no duplicate natural keys) | ✅ | reference run imported twice: 2 run rows, 0 data rows changed; hard check "duplicate grasp natural keys" = 0 |
 | 6 | All required validity flags written; metrics not rewritten by flags | ✅ | `load_pose_finite`, `load_planar_params_complete` × 76,918 grasps (query G) |
 | 7 | Label meanings preserved; no cross-metric quality score | ✅ | `metric_definitions`; supervisor label = planned, not success; no query averages across metrics |
-| 8 | Queries A–H, ≥8 own queries, ≥2 views present and smoke-tested | ✅ | `sql/queries.sql` (A–H, Q1–Q12), 3 analysis + 6 export views; the end-to-end test runs every statement |
+| 8 | Queries A–H, ≥8 own queries, ≥2 views present and smoke-tested | ✅ | `sql/queries.sql` (A–H, Q1–Q12), 3 analysis + 6 export views; `python -m etl.run_sql` and the end-to-end test run every statement; results in `docs/QUERY_RESULTS.md` |
 | 9 | Six exports present; headers match templates; no surrogate IDs; empty files header-only | ✅ | `etl/export.py` checks header = template byte-for-byte and scans key columns for bare integers; `grasp_configurations_export.csv` is header only |
 | 10 | README rebuild succeeds in a fresh environment | ✅ | `docs/fresh_rebuild_test.md`: clean clone, identical export content and checksums |
 | 11 | ERD, data dictionary, inventory, validation report, group report, contributions included | ✅ | `docs/erd.pdf`, `docs/DATA_DICTIONARY.csv`, `docs/SOURCE_INVENTORY.csv`, `docs/validation_report.md`, `docs/VALIDATION_LOG.csv`, `docs/group_report.md`, `docs/GROUP_CONTRIBUTIONS.md` |

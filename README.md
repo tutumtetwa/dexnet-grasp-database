@@ -32,7 +32,15 @@ pip install -r requirements.txt
 cp config.example.env config.local.env     # set MYSQL_* values; config.local.env is git-ignored
 ```
 
-Any MySQL 8 server works, for example `docker run -d -p 3306:3306 -e MYSQL_ALLOW_EMPTY_PASSWORD=yes mysql:8.4`.
+Any MySQL 8 server works. Create a user for the project once, as the MySQL admin (`etl.build_db` drops and recreates `grasp_db`, and the end-to-end test uses `grasp_db_test`, so the user needs rights on both):
+
+```sql
+CREATE USER 'cs430'@'%' IDENTIFIED BY 'choose_a_password';
+GRANT ALL PRIVILEGES ON grasp_db.*      TO 'cs430'@'%';
+GRANT ALL PRIVILEGES ON grasp_db_test.* TO 'cs430'@'%';
+```
+
+Then put that user and password in `config.local.env`. For a throwaway server you can skip the user and use root instead, e.g. `docker run -d -p 3306:3306 -e MYSQL_ALLOW_EMPTY_PASSWORD=yes mysql:8.4` with `MYSQL_USER=root` and an empty `MYSQL_PASSWORD=`. Every step below reads `config.local.env`, so no command needs a password typed in.
 
 ## 2. Get the source data
 
@@ -46,7 +54,7 @@ Instructor download location: <https://drive.google.com/file/d/1wuE83kMUteGhydJ5
 mkdir -p data/dexnet_download data/dexnet
 curl -L -o data/dexnet_download/dexnet_2.1.zip \
   "https://drive.usercontent.google.com/download?id=1wuE83kMUteGhydJ5ZvmWxPnQGO2P4fXZ&export=download&confirm=t"
-shasum -a 256 data/dexnet_download/dexnet_2.1.zip         # must equal a5cc862e…b25b
+shasum -a 256 data/dexnet_download/dexnet_2.1.zip         # must equal a5cc862e…b25b (Linux: sha256sum)
 unzip -l data/dexnet_download/dexnet_2.1.zip              # dry-run listing
 
 cd data/dexnet
@@ -69,17 +77,21 @@ python -m etl.inventory --data-root data/dexnet --allocation allocation/team_4.c
 python -m etl.import_dexnet --data-root data/dexnet --allocation allocation/team_4.csv \
        --archive data/dexnet_download/dexnet_2.1.zip
 python -m etl.validate             # docs/validation_report.md + docs/VALIDATION_LOG.csv; exit 1 on failure
-mysql -h 127.0.0.1 -u cs430 -p grasp_db < sql/queries.sql          # A–H, Q1–Q12, views
+python -m etl.run_sql sql/queries.sql   # A–H, Q1–Q12 (35 statements); exit 1 on any error
 python -m etl.export --out exports  # six CSVs; header = template, reload + key checks; adds 'exported' counts to the validation report
-python tools/gen_data_dictionary.py # docs/DATA_DICTIONARY.csv
-pytest -q                           # unit tests; GRASP_DB_TESTS=1 MYSQL_DB=grasp_db_test adds end-to-end
+python tools/gen_data_dictionary.py # docs/DATA_DICTIONARY.csv (fails if a column has no description)
+python tools/gen_query_doc.py       # docs/QUERY_RESULTS.md: each query's tables, columns, rows + object spot-check
+python tools/gen_erd.py             # docs/erd.md + docs/erd.html (print erd.html to docs/erd.pdf)
+pytest -q                           # unit tests (no database needed)
+GRASP_DB_TESTS=1 pytest -q          # adds the end-to-end test on a separate grasp_db_test database (synthetic fixture;
+                                    # it never touches grasp_db, docs/ or exports/)
 ```
 
 The import takes about one minute. It reads all 153,835 datapoints and keeps the 76,918 whose `grasped_obj_keys` value is in `team_4.csv`; the tensors mix Team 1's and Team 4's objects. Allocated rows that can't be stored are written to `docs/rejection_log.csv` (the reference run has none).
 
 **Idempotence.** Running the import again records a new run and changes no data row. If a source file's SHA-256 has changed since an earlier run, the import stops; rebuild with `etl.build_db`. The import also fails if any allocated object doesn't load exactly its allocated count.
 
-**Fresh-rebuild test (§18.2).** Done on 2026-11-12 from a clean clone: identical export content and checksums (`docs/fresh_rebuild_test.md`).
+**Fresh-rebuild test (§18.2).** Latest run in `docs/fresh_rebuild_test.md`: a clean clone following only this README gives identical inventory and export content.
 
 **Final package (§18).** `python tools/make_submission.py` builds `dist/team4_cs430_final.zip` from the committed files only, with the plain `export_manifest.csv` restored. It refuses to build if the package would contain dataset files, local config, absolute paths or `SYN_` rows, or if any export header differs from its template. The go/no-go status is in `docs/final_checklist.md`.
 
@@ -97,10 +109,10 @@ The import takes about one minute. It reads all 153,835 datapoints and keeps the
 | `schema/seed_reference_data.sql`, `schema/seed_hand_joints.sql` | contract reference rows (exact spellings); hand joints generated from the contract MJCFs |
 | `sql/views.sql` | 3 analysis views and 6 export views (exact template columns) |
 | `sql/queries.sql` | contract queries A–H and 12 of our own |
-| `etl/` | `build_db`, `inventory`, `import_dexnet`, `dexnet_parse`, `validate`, `export`, `common` |
-| `tools/` | data-dictionary and hand-joint seed generators; `make_submission.py` (final ZIP) |
+| `etl/` | `build_db`, `inventory`, `import_dexnet`, `dexnet_parse`, `validate`, `run_sql`, `export`, `common` |
+| `tools/` | generators for the data dictionary, query results, ERD and hand-joint seed; `make_submission.py` (final ZIP) |
 | `templates/` | the six `RESEARCH_EXPORT_*_TEMPLATE.csv` header files (§16) |
-| `docs/` | `QUALITY_CHECKLIST.md`, `group_report.md`, `erd.pdf`/`erd.md`, 3NF, decisions, data quality, `SOURCE_INVENTORY.csv`, `DATA_DICTIONARY.csv`, `VALIDATION_LOG.csv`, `validation_report.md`, `rejection_log.csv`, `fresh_rebuild_test.md`, `final_checklist.md` |
+| `docs/` | `QUALITY_CHECKLIST.md`, `QUERY_RESULTS.md`, `group_report.md`, `erd.pdf`/`erd.md`, 3NF, decisions, data quality, `SOURCE_INVENTORY.csv`, `DATA_DICTIONARY.csv`, `VALIDATION_LOG.csv`, `validation_report.md`, `rejection_log.csv`, `fresh_rebuild_test.md`, `final_checklist.md` |
 | `exports/` | the six research CSVs (manifest gzipped, see `exports/README.md`) |
 | `allocation/team_4.csv` | the instructor's allocation (unchanged) |
 | `docs/GROUP_CONTRIBUTIONS.md` | who did what, with evidence |
