@@ -1,6 +1,6 @@
 # Validation report (Team 4, Dex-Net 2.1)
 
-Generated 2026-11-28T19:04:13Z by `etl/validate.py`. Overall: **PASS**.
+Generated 2026-11-28T19:14:50Z by `etl/validate.py`. Overall: **PASS**.
 
 Allocated datapoints (team_4.csv): **76,918** · loaded grasps: **76,918** · allocated objects: **729**
 
@@ -10,7 +10,8 @@ Allocated datapoints (team_4.csv): **76,918** · loaded grasps: **76,918** · al
 
 | ingest_run_id | status | started (UTC) | script version | parsed | loaded | rejected | files recorded |
 |---|---|---|---|---:|---:|---:|---:|
-| `8baa1741-bc6f-42c0-ad83-50180f50a91d` | succeeded | 2026-11-28T19:01:06Z | 90ee5f952fee-dirty | 153,835 | 76,918 | 0 | 1,564 |
+| `8f30bea8-52ae-43c4-80c5-5f39f579d603` | succeeded | 2026-11-28T19:08:46Z | 5bd811ebe3cd | 153,835 | 76,918 | 0 | 1,564 |
+| `593cdd26-1888-43e6-a767-13af98574ec6` | succeeded | 2026-11-28T19:11:53Z | 5bd811ebe3cd | 153,835 | 76,918 | 0 | 1,564 |
 
 ## Table row counts
 
@@ -29,8 +30,8 @@ Allocated datapoints (team_4.csv): **76,918** · loaded grasps: **76,918** · al
 | grasp_validity_flags | 153,836 |
 | grasp_configurations | 0 |
 | asset_files | 2,293 |
-| ingest_runs | 1 |
-| ingest_run_files | 1,564 |
+| ingest_runs | 2 |
+| ingest_run_files | 3,128 |
 
 | split | objects | grasps |
 |---|---:|---:|
@@ -146,3 +147,16 @@ Notes:
 - The collision metric is undocumented, so it is stored under its own name with direction `none` and is never used as a validity flag.
 - Dex-Net has no per-object mass/density/friction: every object has 3 NULL rows with `not_provided_by_source`.
 - Details and decisions: docs/data_quality.md, docs/decisions.md.
+
+## Export stage (rows written per file)
+
+`exported` = data rows written to each CSV (header excluded); `expected` = rows in its export view.
+
+| file | expected (view) | exported | header = template | result |
+|---|---:|---:|---|---|
+| `export_manifest.csv` | 230,754 | 230,754 | yes | pass |
+| `object_properties_export.csv` | 2,187 | 2,187 | yes | pass |
+| `scene_links_export.csv` | 37,532 | 37,532 | yes | pass |
+| `grasp_validity_export.csv` | 153,836 | 153,836 | yes | pass |
+| `ingest_runs_export.csv` | 3,128 | 3,128 | yes | pass |
+| `grasp_configurations_export.csv` | 0 | 0 | yes | pass |
