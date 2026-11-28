@@ -4,7 +4,7 @@ asset_files,data,2,dataset_code,varchar(16),NO,index,dataset_sources.dataset_cod
 asset_files,data,3,object_id,bigint,YES,index,objects.object_id,"NULL for shared assets (archives, tensor files)"
 asset_files,data,4,asset_kind,varchar(24),NO,,,"kind of file: archive, npz, mesh, config, readme, ... (CHECK ck_af_kind)"
 asset_files,data,5,original_location,varchar(512),NO,,,archive::inner path as distributed
-asset_files,data,6,relative_path,varchar(512),NO,,,relative to the data root
+asset_files,data,6,relative_path,varchar(512),NO,,,"relative to the data root; for a missing mesh, the pseudo-path <hdf5 file>::<object key>"
 asset_files,data,7,sha256,char(64),YES,,,SHA-256 of the file as read; NULL when the file is missing or not downloaded
 asset_files,data,8,size_bytes,bigint,YES,,,file size in bytes; NULL when the file is missing or not downloaded
 asset_files,data,9,access_status,varchar(16),NO,,,"available, not_downloaded, missing or restricted (contract §12.4); meshes are 'missing' for Dex-Net"
@@ -49,7 +49,7 @@ grasp_validity_flags,data,6,passed,tinyint(1),NO,,,"1 = check passed, 0 = failed
 grasp_validity_flags,data,7,detail,varchar(1024),YES,,,optional explanation of a failure (JSON/text); NULL when passed
 grasp_validity_flags,data,8,ingest_run_id,char(36),NO,index,ingest_runs.ingest_run_id,UUIDv4 of the ingest run that loaded the row (FK ingest_runs)
 grasps,data,1,grasp_id,bigint,NO,PK,,internal only
-grasps,data,2,dataset_code,varchar(16),NO,index,dataset_sources.dataset_code,with source_grasp_id: the contract natural key (§11.1)
+grasps,data,2,dataset_code,varchar(16),NO,index,objects.dataset_code,with source_grasp_id: the contract natural key (§11.1)
 grasps,data,3,object_id,bigint,NO,index,objects.object_id,internal surrogate id of the object (never exported)
 grasps,data,4,source_grasp_id,varchar(255),NO,,,dexnet21: <subset>:<NNNNN>:<row>
 grasps,data,5,gripper_id,varchar(32),NO,index,grippers.gripper_id,contract gripper ID (FK grippers); 'yumi_5cm' for every Dex-Net 2.1 grasp
