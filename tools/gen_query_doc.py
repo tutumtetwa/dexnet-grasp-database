@@ -88,7 +88,10 @@ def main() -> int:
             if seen[label] > 1:
                 purpose = f"(statement {seen[label]}) " + purpose.split(". ")[0]
             cur.execute(sql)
-            cols = [d[0] for d in cur.description] if cur.description else []
+            if not cur.description:              # SET @var: input to the next query, not a result
+                seen[label] -= 1
+                continue
+            cols = [d[0] for d in cur.description]
             rows = cur.fetchall() if cols else []
             L += [f"## {label}. {purpose}", "",
                   f"- Tables: {', '.join(f'`{t}`' for t in tables_in(sql)) or '(none)'}",

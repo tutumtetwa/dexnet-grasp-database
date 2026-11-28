@@ -36,10 +36,10 @@ LIMIT 20;
 
 -- ---------------------------------------------------------------------
 -- C. All candidates for one object, with its planar pose, pile and depth
---    observation. Set @obj to any key in the allocation.
+--    observation. @obj = the first object in allocation/team_4.csv (the spot-check
+--    object in docs/QUERY_RESULTS.md); set it to any key in the allocation.
 -- ---------------------------------------------------------------------
-SET @obj = (SELECT source_object_id FROM objects WHERE dataset_code = 'dexnet21'
-            ORDER BY source_object_id LIMIT 1);
+SET @obj = '1053d2629557ac822187df09898670a9';
 SELECT g.source_grasp_id, p.center_row_px, p.center_col_px, p.depth_m, p.axis_angle_rad,
        p.approach_angle_rad, p.width_px, sc.source_scene_id,
        ob.source_observation_ref, ob.depth_relpath AS depth_image_file, ob.tensor_row_index AS depth_image_row
@@ -287,7 +287,10 @@ FROM grasp_planar_poses p JOIN grasps g USING (grasp_id)
 GROUP BY g.source_variant ORDER BY subset;
 
 -- Q11. Full lineage of one grasp: object -> datapoint -> files + checksums -> ingest run.
-SET @gk = (SELECT source_grasp_id FROM grasps ORDER BY grasp_id LIMIT 1);
+--      Traces the first grasp of the spot-check object @obj (set in query C).
+SET @gk = (SELECT g.source_grasp_id FROM grasps g JOIN objects o ON o.object_id = g.object_id
+           WHERE o.dataset_code = 'dexnet21' AND o.source_object_id = @obj
+           ORDER BY g.source_grasp_id LIMIT 1);
 SELECT o.source_object_id, g.source_grasp_id, g.source_file_relpath, g.source_row_index,
        f.sha256 AS hand_poses_sha256, ob.depth_relpath AS depth_image_file,
        r.ingest_run_id, r.script_name, r.script_version, r.started_at_utc, r.mysql_version

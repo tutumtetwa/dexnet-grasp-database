@@ -1,8 +1,216 @@
 <!doctype html><html><head><meta charset="utf-8"><title>ERD: Team 4 (Dex-Net 2.1)</title>
-<style>@page { size: 60in 40in; margin: 0.5in } body { font-family: Helvetica, Arial, sans-serif }
-table { border-collapse: collapse; font-size: 20px } td, th { border: 1px solid #999; padding: 4px 10px }</style>
+<style>@page { size: 24in 18in; margin: 0.4in } body { font-family: Helvetica, Arial, sans-serif }
+.page { page-break-after: always; break-inside: avoid } .mermaid svg { max-width: 100% !important; max-height: 15.4in; width: auto; height: auto }
+table { border-collapse: collapse; font-size: 16px } td, th { border: 1px solid #999; padding: 4px 10px }</style>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script></head><body>
-<h1>ER diagram: Team 4 (Dex-Net 2.1), generated from schema/schema.sql</h1>
+<div class="page"><h1>Page 1. Core tables that hold Team 4's data (Dex-Net 2.1)</h1>
+<p>16 of the 22 tables, with every column. Reference-only tables (dataset_sources, grippers,
+hand_models, hand_joints, simulation_protocols) and the BODex-only grasp_configurations are on page 2.</p>
+<pre class="mermaid">erDiagram
+    objects {
+        bigint object_id PK
+        varchar dataset_code FK,UK
+        varchar source_object_id UK
+        varchar source_category
+        varchar geometry_reference
+        char ingest_run_id FK
+    }
+    split_assignments {
+        bigint object_id PK,FK
+        varchar split
+        varchar split_origin
+        varchar source_official_split
+        char ingest_run_id FK
+    }
+    team_allocation {
+        bigint object_id PK,FK
+        tinyint team
+        varchar unit_type
+        int est_datapoints
+        int priority_rank
+        varchar tier
+        varchar source_file
+        varchar mesh_reference
+        varchar category_note
+        varchar note
+        char ingest_run_id FK
+    }
+    object_physical_properties {
+        bigint object_id PK,FK
+        varchar source_variant_id PK
+        varchar property_name PK
+        double value
+        json value_json
+        varchar unit
+        varchar unit_status
+        varchar value_state
+        varchar source_field
+        varchar source_file_relpath
+        char ingest_run_id FK
+    }
+    asset_files {
+        bigint asset_file_id PK
+        varchar dataset_code FK,UK
+        bigint object_id FK
+        varchar asset_kind
+        varchar original_location
+        varchar relative_path UK
+        char sha256
+        bigint size_bytes
+        varchar access_status
+        char ingest_run_id FK
+    }
+    scenes {
+        bigint scene_id PK
+        varchar dataset_code FK,UK
+        varchar source_scene_id UK
+        varchar scene_kind
+        varchar source_subset UK
+        int source_pile_id UK
+        text source_member_keys
+        char ingest_run_id FK
+    }
+    scene_objects {
+        bigint scene_id PK,FK
+        bigint object_id PK,FK
+        varchar membership_basis
+        int source_object_index
+        char ingest_run_id FK
+    }
+    observations {
+        bigint observation_id PK
+        bigint scene_id FK
+        varchar source_observation_ref UK
+        varchar source_subset UK
+        int tensor_file_number UK
+        int tensor_row_index UK
+        int traj_id
+        varchar camera
+        bigint depth_asset_file_id FK
+        varchar depth_relpath
+        json camera_intrinsics_json
+        json camera_pose_json
+        char ingest_run_id FK
+    }
+    grasps {
+        bigint grasp_id PK
+        varchar dataset_code FK,UK
+        bigint object_id FK
+        varchar source_grasp_id UK
+        varchar gripper_id FK
+        varchar pose_representation
+        varchar pose_from_frame
+        varchar pose_to_frame
+        varchar translation_unit
+        json pose_matrix_json
+        text pose_params_json
+        varchar source_variant
+        varchar source_file_relpath
+        int source_row_index
+        bigint observation_id FK,UK
+        char ingest_run_id FK
+    }
+    grasp_planar_poses {
+        bigint grasp_id PK,FK
+        double center_row_px
+        double center_col_px
+        double depth_m
+        double axis_angle_rad
+        double approach_angle_rad
+        double width_px
+        char ingest_run_id FK
+    }
+    grasp_metrics {
+        bigint grasp_id PK,FK
+        int metric_id PK,FK
+        double value_numeric
+        varchar value_state
+        char ingest_run_id FK
+    }
+    metric_definitions {
+        int metric_id PK
+        varchar metric_name UK
+        varchar dataset_code FK
+        varchar source_field
+        varchar meaning
+        varchar unit
+        varchar preferred_direction
+        double invalid_sentinel
+        double documented_threshold
+        varchar threshold_source
+        tinyint positives_only
+        varchar evaluation_method
+    }
+    grasp_validity_flags {
+        bigint grasp_id PK,FK
+        varchar check_code PK,FK
+        bigint scene_key PK
+        bigint scene_id FK
+        varchar source_value
+        tinyint passed
+        varchar detail
+        char ingest_run_id FK
+    }
+    validity_checks {
+        varchar check_code PK
+        varchar dataset_code
+        varchar check_origin
+        tinyint scene_specific
+        varchar fails_when
+    }
+    ingest_runs {
+        char ingest_run_id PK
+        varchar script_name
+        varchar script_version
+        datetime started_at_utc
+        datetime finished_at_utc
+        varchar mysql_version
+        varchar status
+        bigint rows_parsed
+        bigint rows_loaded
+        bigint rows_rejected
+        json validation_summary
+    }
+    ingest_run_files {
+        char ingest_run_id PK,FK
+        varchar relative_path PK
+        char sha256
+        bigint size_bytes
+        bigint rows_parsed
+        bigint rows_loaded
+        bigint rows_rejected
+        varchar reject_reason
+    }
+    objects |o--o{ asset_files : "object_id"
+    ingest_runs ||--o{ asset_files : "ingest_run_id"
+    grasps ||--o{ grasp_metrics : "grasp_id"
+    metric_definitions ||--o{ grasp_metrics : "metric_id"
+    ingest_runs ||--o{ grasp_metrics : "ingest_run_id"
+    grasps ||--o| grasp_planar_poses : "grasp_id"
+    ingest_runs ||--o{ grasp_planar_poses : "ingest_run_id"
+    grasps ||--o{ grasp_validity_flags : "grasp_id"
+    ingest_runs ||--o{ grasp_validity_flags : "ingest_run_id"
+    scenes |o--o{ grasp_validity_flags : "scene_id"
+    validity_checks ||--o{ grasp_validity_flags : "check_code"
+    objects ||--o{ grasps : "object_id, dataset_code"
+    observations |o--o| grasps : "observation_id"
+    ingest_runs ||--o{ grasps : "ingest_run_id"
+    ingest_runs ||--o{ ingest_run_files : "ingest_run_id"
+    objects ||--o{ object_physical_properties : "object_id"
+    ingest_runs ||--o{ object_physical_properties : "ingest_run_id"
+    ingest_runs ||--o{ objects : "ingest_run_id"
+    asset_files |o--o{ observations : "depth_asset_file_id"
+    ingest_runs ||--o{ observations : "ingest_run_id"
+    scenes ||--o{ observations : "scene_id"
+    objects ||--o{ scene_objects : "object_id"
+    ingest_runs ||--o{ scene_objects : "ingest_run_id"
+    scenes ||--o{ scene_objects : "scene_id"
+    ingest_runs ||--o{ scenes : "ingest_run_id"
+    objects ||--o| split_assignments : "object_id"
+    ingest_runs ||--o{ split_assignments : "ingest_run_id"
+    objects ||--o| team_allocation : "object_id"
+    ingest_runs ||--o{ team_allocation : "ingest_run_id"</pre></div>
+<div class="page"><h1>Page 2. Full schema: all 22 tables, generated from schema/schema.sql</h1>
 <pre class="mermaid">erDiagram
     asset_files {
         bigint asset_file_id PK
@@ -255,7 +463,7 @@ table { border-collapse: collapse; font-size: 20px } td, th { border: 1px solid 
     validity_checks ||--o{ grasp_validity_flags : "check_code"
     dataset_sources ||--o{ grasps : "dataset_code"
     grippers ||--o{ grasps : "gripper_id"
-    objects ||--o{ grasps : "object_id"
+    objects ||--o{ grasps : "object_id, dataset_code"
     observations |o--o| grasps : "observation_id"
     ingest_runs ||--o{ grasps : "ingest_run_id"
     dataset_sources ||--o{ grippers : "dataset_code"
@@ -279,8 +487,8 @@ table { border-collapse: collapse; font-size: 20px } td, th { border: 1px solid 
     objects ||--o| split_assignments : "object_id"
     ingest_runs ||--o{ split_assignments : "ingest_run_id"
     objects ||--o| team_allocation : "object_id"
-    ingest_runs ||--o{ team_allocation : "ingest_run_id"</pre>
-<h2>Cardinalities enforced beyond the foreign keys</h2>
-<table><tr><th>relationship</th><th>cardinality</th><th>enforced by</th></tr><tr><td>objects → object_physical_properties</td><td>exactly 3 rows (mass, density, friction)</td><td>validation: objects without exactly 3 physical-property rows</td></tr><tr><td>objects → split_assignments, team_allocation</td><td>exactly 1 each</td><td>PK = object_id; validation checks</td></tr><tr><td>objects → asset_files (kind 'mesh')</td><td>exactly 1, flagged missing (Dex-Net meshes not distributed)</td><td>validation: objects without exactly one mesh asset row</td></tr><tr><td>Dex-Net grasp → grasp_metrics</td><td>exactly 3 (supervisor label, robust epsilon, collision metric)</td><td>validation: grasps without exactly 3 Dex-Net metric rows</td></tr><tr><td>Dex-Net grasp → observation</td><td>exactly 1 (one grasp per datapoint)</td><td>grasps.observation_id UNIQUE + CHECK ck_g_obs</td></tr><tr><td>Dex-Net grasp → grasp_planar_poses</td><td>exactly 1</td><td>PK = grasp_id; validation check</td></tr><tr><td>grasp → grasp_validity_flags</td><td>one per applicable check (2 for Dex-Net)</td><td>validation check</td></tr><tr><td>BODex grasp → grasp_configurations</td><td>exactly 3 (pregrasp, grasp, squeeze); 0 for Dex-Net</td><td>PK (grasp_id, stage); query F3</td></tr><tr><td>every data row → ingest_runs</td><td>exactly 1 (UUIDv4)</td><td>NOT NULL FK ingest_run_id on every data table</td></tr></table>
-<script>mermaid.initialize({startOnLoad: true, er: {useMaxWidth: false}, maxTextSize: 200000});</script>
+    ingest_runs ||--o{ team_allocation : "ingest_run_id"</pre></div>
+<div><h2>Cardinalities enforced beyond the foreign keys</h2>
+<table><tr><th>relationship</th><th>cardinality</th><th>enforced by</th></tr><tr><td>objects → object_physical_properties</td><td>exactly 3 rows (mass, density, friction)</td><td>validation: objects without exactly 3 physical-property rows</td></tr><tr><td>objects → split_assignments, team_allocation</td><td>exactly 1 each</td><td>PK = object_id; validation checks</td></tr><tr><td>objects → asset_files (kind 'mesh')</td><td>exactly 1, flagged missing (Dex-Net meshes not distributed)</td><td>validation: objects without exactly one mesh asset row</td></tr><tr><td>Dex-Net grasp → grasp_metrics</td><td>exactly 3 (supervisor label, robust epsilon, collision metric)</td><td>validation: grasps without exactly 3 Dex-Net metric rows</td></tr><tr><td>Dex-Net grasp → observation</td><td>exactly 1 (one grasp per datapoint)</td><td>grasps.observation_id UNIQUE + CHECK ck_g_obs</td></tr><tr><td>Dex-Net grasp → grasp_planar_poses</td><td>exactly 1</td><td>PK = grasp_id; validation check</td></tr><tr><td>grasp → grasp_validity_flags</td><td>one per applicable check (2 for Dex-Net)</td><td>validation check</td></tr><tr><td>BODex grasp → grasp_configurations</td><td>exactly 3 (pregrasp, grasp, squeeze); 0 for Dex-Net</td><td>PK (grasp_id, stage); query F3</td></tr><tr><td>every data row → ingest_runs</td><td>exactly 1 (UUIDv4)</td><td>NOT NULL FK ingest_run_id on every data table</td></tr></table></div>
+<script>mermaid.initialize({startOnLoad: true, er: {useMaxWidth: true}, maxTextSize: 200000});</script>
 </body></html>

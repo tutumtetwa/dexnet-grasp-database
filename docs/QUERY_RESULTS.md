@@ -40,13 +40,7 @@ Query C lists this object's candidates; Q11 traces one of its grasps back to the
 | Dex-Net 2.1 bin-picking datasets (UC Berkeley AUTOLAB) | 1053d2629557ac822187df09898670a9 | yumi_5cm | parallel_jaw | dexnet_2.1_eps_10:00004:284 | planar_image | dexnet_2.1_eps_10 |
 | Dex-Net 2.1 bin-picking datasets (UC Berkeley AUTOLAB) | 1053d2629557ac822187df09898670a9 | yumi_5cm | parallel_jaw | dexnet_2.1_eps_10:00004:412 | planar_image | dexnet_2.1_eps_10 |
 
-## C. All candidates for one object, with its planar pose, pile and depth observation. Set @obj to any key in the allocation.
-
-- Tables: `objects`
-- Columns: 
-- n rows: **0**
-
-## C. (statement 2) All candidates for one object, with its planar pose, pile and depth observation
+## C. All candidates for one object, with its planar pose, pile and depth observation. @obj = the first object in allocation/team_4.csv (the spot-check object in docs/QUERY_RESULTS.md); set it to any key in the allocation.
 
 - Tables: `grasp_planar_poses`, `grasps`, `objects`, `observations`, `scenes`
 - Columns: `source_grasp_id`, `center_row_px`, `center_col_px`, `depth_m`, `axis_angle_rad`, `approach_angle_rad`, `width_px`, `source_scene_id`, `source_observation_ref`, `depth_image_file`, `depth_image_row`
@@ -177,11 +171,11 @@ Query C lists this object's candidates; Q11 traces one of its grasps back to the
 
 | source_name | source_version | source_object_id | source_grasp_id | gripper_id | mesh_relpath | grasp_pose_relpath_or_json | pose_representation | pose_from_frame | pose_to_frame | translation_unit | metric_name | metric_value | metric_unit | metric_direction | metric_invalid_flag | metric_value_state | source_file_relpath | source_file_sha256 | source_scene_id | source_observation_ref | split | split_origin | source_official_split | ingest_run_id |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| dexnet21 | dexnet_2.1.zip | zapatos^hombre | dexnet_2.1_eps_10:00000:426 | yumi_5cm | NULL | {"center_row_px": 337.0, "center_col_px": 226.0, "depth_m... | planar_image | gripper | depth_image | px | dexnet21_supervisor_label | 1.0 | none | binary | false | present | dexnet_2.1_eps_10/tensors/hand_poses_00000.npz | ac65342970fd8ea8349dfd5f5d97662e03e2497b94e4e7b18bd64f362... | dexnet_2.1_eps_10:pile_195 | dexnet_2.1_eps_10:00000:426 | train | primary_object_split_v1 | NULL | 8f30bea8-52ae-43c4-80c5-5f39f579d603 |
-| dexnet21 | dexnet_2.1.zip | zapatos^hombre | dexnet_2.1_eps_10:00000:426 | yumi_5cm | NULL | {"center_row_px": 337.0, "center_col_px": 226.0, "depth_m... | planar_image | gripper | depth_image | px | dexnet21_robust_epsilon | 0.0025049522519111633 | not stated | higher | false | present | dexnet_2.1_eps_10/tensors/hand_poses_00000.npz | ac65342970fd8ea8349dfd5f5d97662e03e2497b94e4e7b18bd64f362... | dexnet_2.1_eps_10:pile_195 | dexnet_2.1_eps_10:00000:426 | train | primary_object_split_v1 | NULL | 8f30bea8-52ae-43c4-80c5-5f39f579d603 |
-| dexnet21 | dexnet_2.1.zip | zapatos^hombre | dexnet_2.1_eps_10:00000:426 | yumi_5cm | NULL | {"center_row_px": 337.0, "center_col_px": 226.0, "depth_m... | planar_image | gripper | depth_image | px | dexnet21_grasp_collision_metrics | 0.0025049522519111633 | unknown | none | false | present | dexnet_2.1_eps_10/tensors/hand_poses_00000.npz | ac65342970fd8ea8349dfd5f5d97662e03e2497b94e4e7b18bd64f362... | dexnet_2.1_eps_10:pile_195 | dexnet_2.1_eps_10:00000:426 | train | primary_object_split_v1 | NULL | 8f30bea8-52ae-43c4-80c5-5f39f579d603 |
-| dexnet21 | dexnet_2.1.zip | zapatos^hombre | dexnet_2.1_eps_10:00000:643 | yumi_5cm | NULL | {"center_row_px": 237.0, "center_col_px": 241.0, "depth_m... | planar_image | gripper | depth_image | px | dexnet21_supervisor_label | 1.0 | none | binary | false | present | dexnet_2.1_eps_10/tensors/hand_poses_00000.npz | ac65342970fd8ea8349dfd5f5d97662e03e2497b94e4e7b18bd64f362... | dexnet_2.1_eps_10:pile_294 | dexnet_2.1_eps_10:00000:643 | train | primary_object_split_v1 | NULL | 8f30bea8-52ae-43c4-80c5-5f39f579d603 |
-| dexnet21 | dexnet_2.1.zip | zapatos^hombre | dexnet_2.1_eps_10:00000:643 | yumi_5cm | NULL | {"center_row_px": 237.0, "center_col_px": 241.0, "depth_m... | planar_image | gripper | depth_image | px | dexnet21_robust_epsilon | 0.003249696921557188 | not stated | higher | false | present | dexnet_2.1_eps_10/tensors/hand_poses_00000.npz | ac65342970fd8ea8349dfd5f5d97662e03e2497b94e4e7b18bd64f362... | dexnet_2.1_eps_10:pile_294 | dexnet_2.1_eps_10:00000:643 | train | primary_object_split_v1 | NULL | 8f30bea8-52ae-43c4-80c5-5f39f579d603 |
+| dexnet21 | dexnet_2.1.zip | zapatos^hombre | dexnet_2.1_eps_10:00000:426 | yumi_5cm | NULL | {"center_row_px": 337.0, "center_col_px": 226.0, "depth_m... | planar_image | gripper | depth_image | px | dexnet21_supervisor_label | 1.0 | none | binary | false | present | dexnet_2.1_eps_10/tensors/hand_poses_00000.npz | ac65342970fd8ea8349dfd5f5d97662e03e2497b94e4e7b18bd64f362... | dexnet_2.1_eps_10:pile_195 | dexnet_2.1_eps_10:00000:426 | train | primary_object_split_v1 | NULL | b47659e2-950f-4242-ba62-b1e5085911fe |
+| dexnet21 | dexnet_2.1.zip | zapatos^hombre | dexnet_2.1_eps_10:00000:426 | yumi_5cm | NULL | {"center_row_px": 337.0, "center_col_px": 226.0, "depth_m... | planar_image | gripper | depth_image | px | dexnet21_robust_epsilon | 0.0025049522519111633 | not stated | higher | false | present | dexnet_2.1_eps_10/tensors/hand_poses_00000.npz | ac65342970fd8ea8349dfd5f5d97662e03e2497b94e4e7b18bd64f362... | dexnet_2.1_eps_10:pile_195 | dexnet_2.1_eps_10:00000:426 | train | primary_object_split_v1 | NULL | b47659e2-950f-4242-ba62-b1e5085911fe |
+| dexnet21 | dexnet_2.1.zip | zapatos^hombre | dexnet_2.1_eps_10:00000:426 | yumi_5cm | NULL | {"center_row_px": 337.0, "center_col_px": 226.0, "depth_m... | planar_image | gripper | depth_image | px | dexnet21_grasp_collision_metrics | 0.0025049522519111633 | unknown | none | false | present | dexnet_2.1_eps_10/tensors/hand_poses_00000.npz | ac65342970fd8ea8349dfd5f5d97662e03e2497b94e4e7b18bd64f362... | dexnet_2.1_eps_10:pile_195 | dexnet_2.1_eps_10:00000:426 | train | primary_object_split_v1 | NULL | b47659e2-950f-4242-ba62-b1e5085911fe |
+| dexnet21 | dexnet_2.1.zip | zapatos^hombre | dexnet_2.1_eps_10:00000:643 | yumi_5cm | NULL | {"center_row_px": 237.0, "center_col_px": 241.0, "depth_m... | planar_image | gripper | depth_image | px | dexnet21_supervisor_label | 1.0 | none | binary | false | present | dexnet_2.1_eps_10/tensors/hand_poses_00000.npz | ac65342970fd8ea8349dfd5f5d97662e03e2497b94e4e7b18bd64f362... | dexnet_2.1_eps_10:pile_294 | dexnet_2.1_eps_10:00000:643 | train | primary_object_split_v1 | NULL | b47659e2-950f-4242-ba62-b1e5085911fe |
+| dexnet21 | dexnet_2.1.zip | zapatos^hombre | dexnet_2.1_eps_10:00000:643 | yumi_5cm | NULL | {"center_row_px": 237.0, "center_col_px": 241.0, "depth_m... | planar_image | gripper | depth_image | px | dexnet21_robust_epsilon | 0.003249696921557188 | not stated | higher | false | present | dexnet_2.1_eps_10/tensors/hand_poses_00000.npz | ac65342970fd8ea8349dfd5f5d97662e03e2497b94e4e7b18bd64f362... | dexnet_2.1_eps_10:pile_294 | dexnet_2.1_eps_10:00000:643 | train | primary_object_split_v1 | NULL | b47659e2-950f-4242-ba62-b1e5085911fe |
 
 ## H. (statement 2) Produce the six exports (etl/export.py runs these and writes CSVs)
 
@@ -191,11 +185,11 @@ Query C lists this object's candidates; Q11 traces one of its grasps back to the
 
 | source_name | source_version | source_object_id | source_variant_id | property_name | value | value_json | unit | unit_status | value_state | source_field | source_file_relpath | source_file_sha256 | ingest_run_id |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| dexnet21 | dexnet_2.1.zip | zapatos^hombre |  | density | NULL | NULL | NULL | not_stated_in_source | not_provided_by_source | NULL | NULL | NULL | 8f30bea8-52ae-43c4-80c5-5f39f579d603 |
-| dexnet21 | dexnet_2.1.zip | zapatos^hombre |  | friction | NULL | NULL | NULL | not_stated_in_source | not_provided_by_source | NULL | NULL | NULL | 8f30bea8-52ae-43c4-80c5-5f39f579d603 |
-| dexnet21 | dexnet_2.1.zip | zapatos^hombre |  | mass | NULL | NULL | NULL | not_stated_in_source | not_provided_by_source | NULL | NULL | NULL | 8f30bea8-52ae-43c4-80c5-5f39f579d603 |
-| dexnet21 | dexnet_2.1.zip | sqbowl |  | density | NULL | NULL | NULL | not_stated_in_source | not_provided_by_source | NULL | NULL | NULL | 8f30bea8-52ae-43c4-80c5-5f39f579d603 |
-| dexnet21 | dexnet_2.1.zip | sqbowl |  | friction | NULL | NULL | NULL | not_stated_in_source | not_provided_by_source | NULL | NULL | NULL | 8f30bea8-52ae-43c4-80c5-5f39f579d603 |
+| dexnet21 | dexnet_2.1.zip | zapatos^hombre |  | density | NULL | NULL | NULL | not_stated_in_source | not_provided_by_source | NULL | NULL | NULL | b47659e2-950f-4242-ba62-b1e5085911fe |
+| dexnet21 | dexnet_2.1.zip | zapatos^hombre |  | friction | NULL | NULL | NULL | not_stated_in_source | not_provided_by_source | NULL | NULL | NULL | b47659e2-950f-4242-ba62-b1e5085911fe |
+| dexnet21 | dexnet_2.1.zip | zapatos^hombre |  | mass | NULL | NULL | NULL | not_stated_in_source | not_provided_by_source | NULL | NULL | NULL | b47659e2-950f-4242-ba62-b1e5085911fe |
+| dexnet21 | dexnet_2.1.zip | sqbowl |  | density | NULL | NULL | NULL | not_stated_in_source | not_provided_by_source | NULL | NULL | NULL | b47659e2-950f-4242-ba62-b1e5085911fe |
+| dexnet21 | dexnet_2.1.zip | sqbowl |  | friction | NULL | NULL | NULL | not_stated_in_source | not_provided_by_source | NULL | NULL | NULL | b47659e2-950f-4242-ba62-b1e5085911fe |
 
 ## H. (statement 3) Produce the six exports (etl/export.py runs these and writes CSVs)
 
@@ -205,11 +199,11 @@ Query C lists this object's candidates; Q11 traces one of its grasps back to the
 
 | source_name | source_version | source_scene_id | scene_kind | source_official_split | source_object_id | source_object_index | membership_basis | ingest_run_id |
 |---|---|---|---|---|---|---|---|---|
-| dexnet21 | dexnet_2.1.zip | dexnet_2.1_eps_10:pile_5989 | dexnet21_pile | NULL | a09cfb1cb742767ce1ee4a315eb11ce8 | NULL | grasped_in_datapoint | 8f30bea8-52ae-43c4-80c5-5f39f579d603 |
-| dexnet21 | dexnet_2.1.zip | dexnet_2.1_eps_10:pile_5989 | dexnet21_pile | NULL | d6721b4ee3d004b8c7e03242f1bf8d19 | NULL | grasped_in_datapoint | 8f30bea8-52ae-43c4-80c5-5f39f579d603 |
-| dexnet21 | dexnet_2.1.zip | dexnet_2.1_eps_10:pile_5989 | dexnet21_pile | NULL | GreenCup_800_tex | NULL | grasped_in_datapoint | 8f30bea8-52ae-43c4-80c5-5f39f579d603 |
-| dexnet21 | dexnet_2.1.zip | dexnet_2.1_eps_10:pile_5988 | dexnet21_pile | NULL | 402d1624e1c28422383a5be3771c595c | NULL | grasped_in_datapoint | 8f30bea8-52ae-43c4-80c5-5f39f579d603 |
-| dexnet21 | dexnet_2.1.zip | dexnet_2.1_eps_10:pile_5987 | dexnet21_pile | NULL | 11c785813efc4b8630eaaf40a8a562c1 | NULL | grasped_in_datapoint | 8f30bea8-52ae-43c4-80c5-5f39f579d603 |
+| dexnet21 | dexnet_2.1.zip | dexnet_2.1_eps_10:pile_1353 | dexnet21_pile | NULL | 343287cd508a798d38df439574e01b2 | NULL | grasped_in_datapoint | b47659e2-950f-4242-ba62-b1e5085911fe |
+| dexnet21 | dexnet_2.1.zip | dexnet_2.1_eps_10:pile_1353 | dexnet21_pile | NULL | 2ef03b91692d6dae5828087fef11ba9b | NULL | grasped_in_datapoint | b47659e2-950f-4242-ba62-b1e5085911fe |
+| dexnet21 | dexnet_2.1.zip | dexnet_2.1_eps_10:pile_1352 | dexnet21_pile | NULL | 9a4d1a3547c552f93ae08b60cd1be645 | NULL | grasped_in_datapoint | b47659e2-950f-4242-ba62-b1e5085911fe |
+| dexnet21 | dexnet_2.1.zip | dexnet_2.1_eps_10:pile_1351 | dexnet21_pile | NULL | 702314ec15e6ad7b3f7e27638e63d848 | NULL | grasped_in_datapoint | b47659e2-950f-4242-ba62-b1e5085911fe |
+| dexnet21 | dexnet_2.1.zip | dexnet_2.1_eps_10:pile_1350 | dexnet21_pile | NULL | Deodorant_800_tex | NULL | grasped_in_datapoint | b47659e2-950f-4242-ba62-b1e5085911fe |
 
 ## H. (statement 4) Produce the six exports (etl/export.py runs these and writes CSVs)
 
@@ -219,25 +213,25 @@ Query C lists this object's candidates; Q11 traces one of its grasps back to the
 
 | source_name | source_version | source_object_id | source_grasp_id | check_code | check_origin | source_scene_id | source_value | passed | ingest_run_id |
 |---|---|---|---|---|---|---|---|---|---|
-| dexnet21 | dexnet_2.1.zip | b46ad21b7126049842ca7cc070f21ed3 | dexnet_2.1_eps_10:00005:41 | load_planar_params_complete | load_time | NULL | NULL | true | 8f30bea8-52ae-43c4-80c5-5f39f579d603 |
-| dexnet21 | dexnet_2.1.zip | b46ad21b7126049842ca7cc070f21ed3 | dexnet_2.1_eps_10:00005:41 | load_pose_finite | load_time | NULL | NULL | true | 8f30bea8-52ae-43c4-80c5-5f39f579d603 |
-| dexnet21 | dexnet_2.1.zip | b5a36bdcea489a836f937c53d01bac7 | dexnet_2.1_eps_10:00005:36 | load_planar_params_complete | load_time | NULL | NULL | true | 8f30bea8-52ae-43c4-80c5-5f39f579d603 |
-| dexnet21 | dexnet_2.1.zip | b5a36bdcea489a836f937c53d01bac7 | dexnet_2.1_eps_10:00005:36 | load_pose_finite | load_time | NULL | NULL | true | 8f30bea8-52ae-43c4-80c5-5f39f579d603 |
-| dexnet21 | dexnet_2.1.zip | 88ac7b2b3050f1f861f7b52424be58ab | dexnet_2.1_eps_10:00005:35 | load_planar_params_complete | load_time | NULL | NULL | true | 8f30bea8-52ae-43c4-80c5-5f39f579d603 |
+| dexnet21 | dexnet_2.1.zip | 4dbb5a6cd26d13067964ba700cd97f5 | dexnet_2.1_eps_10:00001:226 | load_planar_params_complete | load_time | NULL | NULL | true | b47659e2-950f-4242-ba62-b1e5085911fe |
+| dexnet21 | dexnet_2.1.zip | fa95793e4ae64be8fea8a3df5e20f054 | dexnet_2.1_eps_10:00001:228 | load_planar_params_complete | load_time | NULL | NULL | true | b47659e2-950f-4242-ba62-b1e5085911fe |
+| dexnet21 | dexnet_2.1.zip | cce59fb77e500b99d3f267930fa9351c | dexnet_2.1_eps_10:00001:229 | load_planar_params_complete | load_time | NULL | NULL | true | b47659e2-950f-4242-ba62-b1e5085911fe |
+| dexnet21 | dexnet_2.1.zip | 798c84c92604e8fbbfc1a6eef9d51b8d | dexnet_2.1_eps_10:00001:231 | load_planar_params_complete | load_time | NULL | NULL | true | b47659e2-950f-4242-ba62-b1e5085911fe |
+| dexnet21 | dexnet_2.1.zip | 6335ebff2694f351385ec3f0c1e1bb64 | dexnet_2.1_eps_10:00001:234 | load_planar_params_complete | load_time | NULL | NULL | true | b47659e2-950f-4242-ba62-b1e5085911fe |
 
 ## H. (statement 5) Produce the six exports (etl/export.py runs these and writes CSVs)
 
 - Tables: `v_export_ingest_runs`
 - Columns: `ingest_run_id`, `script_name`, `script_version`, `started_at_utc`, `finished_at_utc`, `mysql_version`, `source_file_relpath`, `source_file_sha256`, `source_file_bytes`, `rows_parsed`, `rows_loaded`, `rows_rejected`, `validation_summary`
-- n rows: **3,128**
+- n rows: **1,564**
 
 | ingest_run_id | script_name | script_version | started_at_utc | finished_at_utc | mysql_version | source_file_relpath | source_file_sha256 | source_file_bytes | rows_parsed | rows_loaded | rows_rejected | validation_summary |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 593cdd26-1888-43e6-a767-13af98574ec6 | etl/import_dexnet.py | 5bd811ebe3cd | 2026-11-28T19:11:53.961749Z | 2026-11-28T19:14:42.481618Z | 8.4.13 | dexnet_2.1.zip | a5cc862eb53af3084d5683cc99ab6aaf7d4c68a04969364aa8699229e... | 678345647 | 153835 | 76918 | 0 | {"validation": {"pass": true, "hard_checks": {"absolute p... |
-| 593cdd26-1888-43e6-a767-13af98574ec6 | etl/import_dexnet.py | 5bd811ebe3cd | 2026-11-28T19:11:53.961749Z | 2026-11-28T19:14:42.481618Z | 8.4.13 | dexnet_2.1/README.txt | c9f2fe354e771acb73c939fe27f0d8ab046708ff032694a42c1e7ae03... | 3785 | 153835 | 76918 | 0 | {"validation": {"pass": true, "hard_checks": {"absolute p... |
-| 593cdd26-1888-43e6-a767-13af98574ec6 | etl/import_dexnet.py | 5bd811ebe3cd | 2026-11-28T19:11:53.961749Z | 2026-11-28T19:14:42.481618Z | 8.4.13 | dexnet_2.1/dexnet_2.1_eps_10.zip | 94d210acc72d1796dc77e4cd9448434ff3fc02084a37ac1d98ce2a745... | 60604254 | 153835 | 76918 | 0 | {"validation": {"pass": true, "hard_checks": {"absolute p... |
-| 593cdd26-1888-43e6-a767-13af98574ec6 | etl/import_dexnet.py | 5bd811ebe3cd | 2026-11-28T19:11:53.961749Z | 2026-11-28T19:14:42.481618Z | 8.4.13 | dexnet_2.1/dexnet_2.1_eps_50.zip | 5d5e5b7b406b9af23c170a3fdbcf2df71075be9cb6f6713527dabbf51... | 122191697 | 153835 | 76918 | 0 | {"validation": {"pass": true, "hard_checks": {"absolute p... |
-| 593cdd26-1888-43e6-a767-13af98574ec6 | etl/import_dexnet.py | 5bd811ebe3cd | 2026-11-28T19:11:53.961749Z | 2026-11-28T19:14:42.481618Z | 8.4.13 | dexnet_2.1/dexnet_2.1_eps_90.zip | 673e4822b4546d81431b72070c3e60e550689e8a09b938d844dde29f1... | 487490076 | 153835 | 76918 | 0 | {"validation": {"pass": true, "hard_checks": {"absolute p... |
+| b47659e2-950f-4242-ba62-b1e5085911fe | etl/import_dexnet.py | 8db88f2c27f3-dirty | 2026-11-28T19:31:41.337038Z | 2026-11-28T19:35:26.105966Z | 8.4.13 | dexnet_2.1.zip | a5cc862eb53af3084d5683cc99ab6aaf7d4c68a04969364aa8699229e... | 678345647 | 153835 | 76918 | 0 | {"validation": {"pass": true, "hard_checks": {"absolute p... |
+| b47659e2-950f-4242-ba62-b1e5085911fe | etl/import_dexnet.py | 8db88f2c27f3-dirty | 2026-11-28T19:31:41.337038Z | 2026-11-28T19:35:26.105966Z | 8.4.13 | dexnet_2.1/README.txt | c9f2fe354e771acb73c939fe27f0d8ab046708ff032694a42c1e7ae03... | 3785 | 153835 | 76918 | 0 | {"validation": {"pass": true, "hard_checks": {"absolute p... |
+| b47659e2-950f-4242-ba62-b1e5085911fe | etl/import_dexnet.py | 8db88f2c27f3-dirty | 2026-11-28T19:31:41.337038Z | 2026-11-28T19:35:26.105966Z | 8.4.13 | dexnet_2.1/dexnet_2.1_eps_10.zip | 94d210acc72d1796dc77e4cd9448434ff3fc02084a37ac1d98ce2a745... | 60604254 | 153835 | 76918 | 0 | {"validation": {"pass": true, "hard_checks": {"absolute p... |
+| b47659e2-950f-4242-ba62-b1e5085911fe | etl/import_dexnet.py | 8db88f2c27f3-dirty | 2026-11-28T19:31:41.337038Z | 2026-11-28T19:35:26.105966Z | 8.4.13 | dexnet_2.1/dexnet_2.1_eps_50.zip | 5d5e5b7b406b9af23c170a3fdbcf2df71075be9cb6f6713527dabbf51... | 122191697 | 153835 | 76918 | 0 | {"validation": {"pass": true, "hard_checks": {"absolute p... |
+| b47659e2-950f-4242-ba62-b1e5085911fe | etl/import_dexnet.py | 8db88f2c27f3-dirty | 2026-11-28T19:31:41.337038Z | 2026-11-28T19:35:26.105966Z | 8.4.13 | dexnet_2.1/dexnet_2.1_eps_90.zip | 673e4822b4546d81431b72070c3e60e550689e8a09b938d844dde29f1... | 487490076 | 153835 | 76918 | 0 | {"validation": {"pass": true, "hard_checks": {"absolute p... |
 
 ## H. (statement 6) Produce the six exports (etl/export.py runs these and writes CSVs)
 
@@ -373,13 +367,7 @@ Query C lists this object's candidates; Q11 traces one of its grasps back to the
 | dexnet_2.1_eps_50 | 0.5137670636177063 | 0.7749696373939514 | 34.0 | 52.0 | 0.00024851036141626537 | 6.282867908477783 |
 | dexnet_2.1_eps_90 | 0.557151734828949 | 0.7837527990341187 | 33.0 | 48.0 | 8.806725963950157e-05 | 6.28310489654541 |
 
-## Q11. Full lineage of one grasp: object -> datapoint -> files + checksums -> ingest run.
-
-- Tables: `grasps`
-- Columns: 
-- n rows: **0**
-
-## Q11. (statement 2) Full lineage of one grasp: object -> datapoint -> files + checksums -> ingest run.
+## Q11. Full lineage of one grasp: object -> datapoint -> files + checksums -> ingest run. Traces the first grasp of the spot-check object @obj (set in query C).
 
 - Tables: `grasps`, `ingest_run_files`, `ingest_runs`, `objects`, `observations`
 - Columns: `source_object_id`, `source_grasp_id`, `source_file_relpath`, `source_row_index`, `hand_poses_sha256`, `depth_image_file`, `ingest_run_id`, `script_name`, `script_version`, `started_at_utc`, `mysql_version`
@@ -387,16 +375,15 @@ Query C lists this object's candidates; Q11 traces one of its grasps back to the
 
 | source_object_id | source_grasp_id | source_file_relpath | source_row_index | hand_poses_sha256 | depth_image_file | ingest_run_id | script_name | script_version | started_at_utc | mysql_version |
 |---|---|---|---|---|---|---|---|---|---|---|
-| b095a1c41447e9da887d2d6e4a6617b3 | dexnet_2.1_eps_10:00000:0 | dexnet_2.1_eps_10/tensors/hand_poses_00000.npz | 0 | ac65342970fd8ea8349dfd5f5d97662e03e2497b94e4e7b18bd64f362... | dexnet_2.1_eps_10/tensors/depth_ims_tf_table_00000.npz | 8f30bea8-52ae-43c4-80c5-5f39f579d603 | etl/import_dexnet.py | 5bd811ebe3cd | 2026-11-28 19:08:46.055855 | 8.4.13 |
+| 1053d2629557ac822187df09898670a9 | dexnet_2.1_eps_10:00000:134 | dexnet_2.1_eps_10/tensors/hand_poses_00000.npz | 134 | ac65342970fd8ea8349dfd5f5d97662e03e2497b94e4e7b18bd64f362... | dexnet_2.1_eps_10/tensors/depth_ims_tf_table_00000.npz | b47659e2-950f-4242-ba62-b1e5085911fe | etl/import_dexnet.py | 8db88f2c27f3-dirty | 2026-11-28 19:31:41.337038 | 8.4.13 |
 
 ## Q12. Ingest history: per run, files read and datapoints parsed/loaded/rejected.
 
 - Tables: `grasps`, `ingest_run_files`, `ingest_runs`
 - Columns: `ingest_run_id`, `started_at_utc`, `status`, `script_version`, `n_files`, `rows_parsed`, `rows_loaded`, `rows_rejected`, `grasps_first_loaded_by_run`
-- n rows: **2**
+- n rows: **1**
 
 | ingest_run_id | started_at_utc | status | script_version | n_files | rows_parsed | rows_loaded | rows_rejected | grasps_first_loaded_by_run |
 |---|---|---|---|---|---|---|---|---|
-| 8f30bea8-52ae-43c4-80c5-5f39f579d603 | 2026-11-28 19:08:46.055855 | succeeded | 5bd811ebe3cd | 1564 | 153835 | 76918 | 0 | 76918 |
-| 593cdd26-1888-43e6-a767-13af98574ec6 | 2026-11-28 19:11:53.961749 | succeeded | 5bd811ebe3cd | 1564 | 153835 | 76918 | 0 | 0 |
+| b47659e2-950f-4242-ba62-b1e5085911fe | 2026-11-28 19:31:41.337038 | succeeded | 8db88f2c27f3-dirty | 1564 | 153835 | 76918 | 0 | 76918 |
 

@@ -31,12 +31,12 @@ One **datapoint** = the same row index `i` in the same file number `NNNNN` acros
 | `grasps` | grasp_id; UK (dataset_code, source_grasp_id); UK (observation_id) | → object_id, gripper_id, pose_representation, frames and unit, pose JSON, source_variant, source_file_relpath, source_row_index | Gripper, representation and frames depend on the grasp. The provenance columns are a deliberate, checked repetition (see below). |
 | `grasp_planar_poses` | grasp_id | → 6 planar values | 1:1 with grasps. Kept separate so the shared `grasps` table works for all three pose representations without nullable columns for each. |
 | `grasp_metrics` | (grasp_id, metric_id) | → value, value_state | Each metric's meaning (unit, direction, protocol) depends on metric_id only, and lives in `metric_definitions`. |
-| `grasp_validity_flags` | (grasp_id, check_code) | → passed, detail | Check meaning and tolerance live in `validity_checks`. |
+| `grasp_validity_flags` | (grasp_id, check_code, scene_key) | → passed, detail | Check meaning and tolerance live in `validity_checks`. |
 | `ingest_run_files` | (ingest_run_id, relative_path) | → sha256, size, row counts | Depends on the run and the file. |
 
 ### Deliberate repetition, and how it is kept consistent
 
-Strict 3NF would drop these columns, because they are determined by another non-key column. We keep them because contract §12 defines them on the shared tables for all three datasets (ACRONYM and BODex grasps have no observation to join through), and because they make the exports and lineage queries single-table. Each one has a validation hard check, so any disagreement fails the build.
+Strict 3NF would drop these columns, because they are determined by another non-key column. We keep them as our own design choice: `grasps.source_file_relpath` is the contract's lineage column (§12.5) and `source_variant` / `source_row_index` complete it, so a grasp's source position is readable for all three datasets (ACRONYM and BODex grasps have no observation to join through), and the exports and lineage queries stay single-table. Each one has a validation hard check, so any disagreement fails the build.
 
 | Repeated column | Functional dependency | Hard check (`etl/validate.py`) |
 |---|---|---|

@@ -1,92 +1,83 @@
 checked_at_utc,ingest_run_id,stage,check,expected,observed,result
-2026-11-28T19:14:50Z,8f30bea8-52ae-43c4-80c5-5f39f579d603,import,rows_parsed (archive datapoints),,153835,info
-2026-11-28T19:14:50Z,8f30bea8-52ae-43c4-80c5-5f39f579d603,import,rows_loaded (allocated datapoints),76918,76918,pass
-2026-11-28T19:14:50Z,8f30bea8-52ae-43c4-80c5-5f39f579d603,import,rows_rejected,0,0,pass
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,import,rows_parsed (archive datapoints),,153835,info
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,import,rows_loaded (allocated datapoints),76918,76918,pass
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,import,rows_rejected,0,0,pass
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,load,row count objects,,729,info
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,load,row count team_allocation,,729,info
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,load,row count split_assignments,,729,info
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,load,row count object_physical_properties,,2187,info
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,load,row count scenes,,20620,info
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,load,row count scene_objects,,37532,info
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,load,row count observations,,76918,info
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,load,row count grasps,,76918,info
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,load,row count grasp_planar_poses,,76918,info
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,load,row count grasp_metrics,,230754,info
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,load,row count grasp_validity_flags,,153836,info
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,load,row count grasp_configurations,,0,info
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,load,row count asset_files,,2293,info
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,load,row count ingest_runs,,2,info
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,load,row count ingest_run_files,,3128,info
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,integrity,allocated objects with no grasps loaded,0,0,pass
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,integrity,objects whose loaded datapoints != allocated datapoints,0,0,pass
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,integrity,objects in the DB that are not in the allocation,0,0,pass
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,integrity,duplicate grasp natural keys,0,0,pass
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,integrity,source_grasp_id not in <subset>:<NNNNN>:<row> form (contract §12.3),0,0,pass
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,integrity,source_scene_id not in <subset>:pile_<id> form (contract §12.7),0,0,pass
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,integrity,observation ref differs from its grasp id or tensor position,0,0,pass
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,integrity,"controlled values outside the contract (gripper, pose, frames, scene kind, basis, camera)",0,0,pass
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,integrity,"grasp provenance columns disagree with its observation (variant, file, row)",0,0,pass
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,integrity,observation depth_relpath differs from its asset_files row,0,0,pass
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,integrity,grasp_planar_poses columns differ from pose_params_json,0,0,pass
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,integrity,grasps without exactly 3 Dex-Net metric rows,0,0,pass
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,integrity,supervisor label values other than 0/1,0,0,pass
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,integrity,metrics from another dataset attached to a Dex-Net grasp,0,0,pass
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,integrity,grasps without a planar pose row,0,0,pass
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,integrity,grasps whose pose_representation is not planar_image,0,0,pass
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,integrity,grasps without an observation / scene,0,0,pass
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,integrity,grasp/scene pairs missing from scene_objects,0,0,pass
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,integrity,grasps without both load-time validity flags,0,0,pass
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,integrity,objects without a split assignment,0,0,pass
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,integrity,objects without exactly 3 physical-property rows,0,0,pass
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,integrity,invented physical-property values (Dex-Net provides none),0,0,pass
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,integrity,observations whose depth tensor is not a recorded asset,0,0,pass
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,integrity,objects without exactly one mesh asset row flagged missing (mesh database not distributed),0,0,pass
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,integrity,grasp source files not recorded in ingest_run_files,0,0,pass
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,integrity,same file path with different SHA-256 across runs,0,0,pass
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,integrity,data rows with dangling ingest_run_id,0,0,pass
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,integrity,SYN_ (synthetic) rows in graded tables,0,0,pass
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,integrity,absolute paths stored,0,0,pass
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,validity_flag,load_planar_params_complete,76918,76918,pass
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,validity_flag,load_pose_finite,76918,76918,pass
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,dataset_level,"Supervisor label vs README threshold (robust epsilon >= 0.002) | label=0, eps_ge_0_002=0",,51260,info
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,dataset_level,"Supervisor label vs README threshold (robust epsilon >= 0.002) | label=0, eps_ge_0_002=1",,6585,info
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,dataset_level,"Supervisor label vs README threshold (robust epsilon >= 0.002) | label=1, eps_ge_0_002=1",,19073,info
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,dataset_level,Undocumented collision metric equal to robust epsilon | equal=0,,22140,info
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,dataset_level,Undocumented collision metric equal to robust epsilon | equal=1,,54778,info
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,dataset_level,Object key length (keys are verbatim; 31-char hex keys look like a dropped leading zero) | key_length=2,,1,info
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,dataset_level,Object key length (keys are verbatim; 31-char hex keys look like a dropped leading zero) | key_length=3,,2,info
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,dataset_level,Object key length (keys are verbatim; 31-char hex keys look like a dropped leading zero) | key_length=4,,1,info
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,dataset_level,Object key length (keys are verbatim; 31-char hex keys look like a dropped leading zero) | key_length=5,,2,info
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,dataset_level,Object key length (keys are verbatim; 31-char hex keys look like a dropped leading zero) | key_length=6,,1,info
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,dataset_level,Object key length (keys are verbatim; 31-char hex keys look like a dropped leading zero) | key_length=7,,1,info
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,dataset_level,Object key length (keys are verbatim; 31-char hex keys look like a dropped leading zero) | key_length=9,,1,info
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,dataset_level,Object key length (keys are verbatim; 31-char hex keys look like a dropped leading zero) | key_length=10,,3,info
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,dataset_level,Object key length (keys are verbatim; 31-char hex keys look like a dropped leading zero) | key_length=11,,2,info
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,dataset_level,Object key length (keys are verbatim; 31-char hex keys look like a dropped leading zero) | key_length=12,,3,info
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,dataset_level,Object key length (keys are verbatim; 31-char hex keys look like a dropped leading zero) | key_length=13,,5,info
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,dataset_level,Object key length (keys are verbatim; 31-char hex keys look like a dropped leading zero) | key_length=14,,4,info
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,dataset_level,Object key length (keys are verbatim; 31-char hex keys look like a dropped leading zero) | key_length=15,,4,info
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,dataset_level,Object key length (keys are verbatim; 31-char hex keys look like a dropped leading zero) | key_length=16,,10,info
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,dataset_level,Object key length (keys are verbatim; 31-char hex keys look like a dropped leading zero) | key_length=17,,5,info
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,dataset_level,Object key length (keys are verbatim; 31-char hex keys look like a dropped leading zero) | key_length=18,,7,info
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,dataset_level,Object key length (keys are verbatim; 31-char hex keys look like a dropped leading zero) | key_length=19,,5,info
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,dataset_level,Object key length (keys are verbatim; 31-char hex keys look like a dropped leading zero) | key_length=20,,4,info
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,dataset_level,Object key length (keys are verbatim; 31-char hex keys look like a dropped leading zero) | key_length=21,,7,info
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,dataset_level,Object key length (keys are verbatim; 31-char hex keys look like a dropped leading zero) | key_length=22,,5,info
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,dataset_level,Object key length (keys are verbatim; 31-char hex keys look like a dropped leading zero) | key_length=23,,4,info
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,dataset_level,Object key length (keys are verbatim; 31-char hex keys look like a dropped leading zero) | key_length=24,,3,info
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,dataset_level,Object key length (keys are verbatim; 31-char hex keys look like a dropped leading zero) | key_length=25,,3,info
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,dataset_level,Object key length (keys are verbatim; 31-char hex keys look like a dropped leading zero) | key_length=27,,1,info
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,dataset_level,Object key length (keys are verbatim; 31-char hex keys look like a dropped leading zero) | key_length=29,,2,info
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,dataset_level,Object key length (keys are verbatim; 31-char hex keys look like a dropped leading zero) | key_length=30,,8,info
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,dataset_level,Object key length (keys are verbatim; 31-char hex keys look like a dropped leading zero) | key_length=31,,58,info
-2026-11-28T19:14:50Z,593cdd26-1888-43e6-a767-13af98574ec6,dataset_level,Object key length (keys are verbatim; 31-char hex keys look like a dropped leading zero) | key_length=32,,577,info
-2026-11-28T19:16:17Z,593cdd26-1888-43e6-a767-13af98574ec6,export,rows_exported export_manifest.csv,230754,230754,pass
-2026-11-28T19:16:17Z,593cdd26-1888-43e6-a767-13af98574ec6,export,rows_exported object_properties_export.csv,2187,2187,pass
-2026-11-28T19:16:17Z,593cdd26-1888-43e6-a767-13af98574ec6,export,rows_exported scene_links_export.csv,37532,37532,pass
-2026-11-28T19:16:17Z,593cdd26-1888-43e6-a767-13af98574ec6,export,rows_exported grasp_validity_export.csv,153836,153836,pass
-2026-11-28T19:16:17Z,593cdd26-1888-43e6-a767-13af98574ec6,export,rows_exported ingest_runs_export.csv,3128,3128,pass
-2026-11-28T19:16:17Z,593cdd26-1888-43e6-a767-13af98574ec6,export,rows_exported grasp_configurations_export.csv,0,0,pass
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,import,rows_parsed (archive datapoints),,153835,info
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,import,rows_loaded (allocated datapoints),76918,76918,pass
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,import,rows_rejected,0,0,pass
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,load,row count objects,,729,info
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,load,row count team_allocation,,729,info
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,load,row count split_assignments,,729,info
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,load,row count object_physical_properties,,2187,info
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,load,row count scenes,,20620,info
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,load,row count scene_objects,,37532,info
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,load,row count observations,,76918,info
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,load,row count grasps,,76918,info
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,load,row count grasp_planar_poses,,76918,info
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,load,row count grasp_metrics,,230754,info
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,load,row count grasp_validity_flags,,153836,info
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,load,row count grasp_configurations,,0,info
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,load,row count asset_files,,2293,info
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,load,row count ingest_runs,,1,info
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,load,row count ingest_run_files,,1564,info
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,integrity,allocated objects with no grasps loaded,0,0,pass
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,integrity,objects whose loaded datapoints != allocated datapoints,0,0,pass
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,integrity,objects in the DB that are not in the allocation,0,0,pass
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,integrity,duplicate grasp natural keys,0,0,pass
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,integrity,source_grasp_id not in <subset>:<NNNNN>:<row> form (contract §12.3),0,0,pass
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,integrity,source_scene_id not in <subset>:pile_<id> form (contract §12.7),0,0,pass
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,integrity,observation ref differs from its grasp id or tensor position,0,0,pass
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,integrity,"controlled values outside the contract (gripper, pose, frames, scene kind, basis, camera)",0,0,pass
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,integrity,"grasp provenance columns disagree with its observation (variant, file, row)",0,0,pass
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,integrity,observation depth_relpath differs from its asset_files row,0,0,pass
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,integrity,grasp_planar_poses columns differ from pose_params_json,0,0,pass
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,integrity,grasps without exactly 3 Dex-Net metric rows,0,0,pass
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,integrity,supervisor label values other than 0/1,0,0,pass
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,integrity,metrics from another dataset attached to a Dex-Net grasp,0,0,pass
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,integrity,grasps without a planar pose row,0,0,pass
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,integrity,grasps whose pose_representation is not planar_image,0,0,pass
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,integrity,grasps without an observation / scene,0,0,pass
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,integrity,grasp/scene pairs missing from scene_objects,0,0,pass
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,integrity,grasps without both load-time validity flags,0,0,pass
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,integrity,objects without a split assignment,0,0,pass
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,integrity,objects without exactly 3 physical-property rows,0,0,pass
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,integrity,invented physical-property values (Dex-Net provides none),0,0,pass
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,integrity,observations whose depth tensor is not a recorded asset,0,0,pass
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,integrity,objects without exactly one mesh asset row flagged missing (mesh database not distributed),0,0,pass
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,integrity,grasp source files not recorded in ingest_run_files,0,0,pass
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,integrity,same file path with different SHA-256 across runs,0,0,pass
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,integrity,data rows with dangling ingest_run_id,0,0,pass
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,integrity,SYN_ (synthetic) rows in graded tables,0,0,pass
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,integrity,absolute paths stored,0,0,pass
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,validity_flag,load_planar_params_complete,76918,76918,pass
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,validity_flag,load_pose_finite,76918,76918,pass
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,dataset_level,"Supervisor label vs README threshold (robust epsilon >= 0.002) | label=0, eps_ge_0_002=0",,51260,info
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,dataset_level,"Supervisor label vs README threshold (robust epsilon >= 0.002) | label=0, eps_ge_0_002=1",,6585,info
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,dataset_level,"Supervisor label vs README threshold (robust epsilon >= 0.002) | label=1, eps_ge_0_002=1",,19073,info
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,dataset_level,Undocumented collision metric equal to robust epsilon | equal=0,,22140,info
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,dataset_level,Undocumented collision metric equal to robust epsilon | equal=1,,54778,info
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,dataset_level,Object key length (keys are verbatim; 31-char hex keys look like a dropped leading zero) | key_length=2,,1,info
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,dataset_level,Object key length (keys are verbatim; 31-char hex keys look like a dropped leading zero) | key_length=3,,2,info
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,dataset_level,Object key length (keys are verbatim; 31-char hex keys look like a dropped leading zero) | key_length=4,,1,info
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,dataset_level,Object key length (keys are verbatim; 31-char hex keys look like a dropped leading zero) | key_length=5,,2,info
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,dataset_level,Object key length (keys are verbatim; 31-char hex keys look like a dropped leading zero) | key_length=6,,1,info
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,dataset_level,Object key length (keys are verbatim; 31-char hex keys look like a dropped leading zero) | key_length=7,,1,info
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,dataset_level,Object key length (keys are verbatim; 31-char hex keys look like a dropped leading zero) | key_length=9,,1,info
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,dataset_level,Object key length (keys are verbatim; 31-char hex keys look like a dropped leading zero) | key_length=10,,3,info
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,dataset_level,Object key length (keys are verbatim; 31-char hex keys look like a dropped leading zero) | key_length=11,,2,info
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,dataset_level,Object key length (keys are verbatim; 31-char hex keys look like a dropped leading zero) | key_length=12,,3,info
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,dataset_level,Object key length (keys are verbatim; 31-char hex keys look like a dropped leading zero) | key_length=13,,5,info
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,dataset_level,Object key length (keys are verbatim; 31-char hex keys look like a dropped leading zero) | key_length=14,,4,info
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,dataset_level,Object key length (keys are verbatim; 31-char hex keys look like a dropped leading zero) | key_length=15,,4,info
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,dataset_level,Object key length (keys are verbatim; 31-char hex keys look like a dropped leading zero) | key_length=16,,10,info
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,dataset_level,Object key length (keys are verbatim; 31-char hex keys look like a dropped leading zero) | key_length=17,,5,info
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,dataset_level,Object key length (keys are verbatim; 31-char hex keys look like a dropped leading zero) | key_length=18,,7,info
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,dataset_level,Object key length (keys are verbatim; 31-char hex keys look like a dropped leading zero) | key_length=19,,5,info
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,dataset_level,Object key length (keys are verbatim; 31-char hex keys look like a dropped leading zero) | key_length=20,,4,info
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,dataset_level,Object key length (keys are verbatim; 31-char hex keys look like a dropped leading zero) | key_length=21,,7,info
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,dataset_level,Object key length (keys are verbatim; 31-char hex keys look like a dropped leading zero) | key_length=22,,5,info
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,dataset_level,Object key length (keys are verbatim; 31-char hex keys look like a dropped leading zero) | key_length=23,,4,info
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,dataset_level,Object key length (keys are verbatim; 31-char hex keys look like a dropped leading zero) | key_length=24,,3,info
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,dataset_level,Object key length (keys are verbatim; 31-char hex keys look like a dropped leading zero) | key_length=25,,3,info
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,dataset_level,Object key length (keys are verbatim; 31-char hex keys look like a dropped leading zero) | key_length=27,,1,info
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,dataset_level,Object key length (keys are verbatim; 31-char hex keys look like a dropped leading zero) | key_length=29,,2,info
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,dataset_level,Object key length (keys are verbatim; 31-char hex keys look like a dropped leading zero) | key_length=30,,8,info
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,dataset_level,Object key length (keys are verbatim; 31-char hex keys look like a dropped leading zero) | key_length=31,,58,info
+2026-11-28T19:35:33Z,b47659e2-950f-4242-ba62-b1e5085911fe,dataset_level,Object key length (keys are verbatim; 31-char hex keys look like a dropped leading zero) | key_length=32,,577,info

@@ -166,7 +166,7 @@ def upsert_allocation(cur, run_id: str, alloc: list[dict]) -> dict[str, int]:
         "INSERT INTO asset_files (dataset_code, object_id, asset_kind, original_location, relative_path, sha256,"
         " size_bytes, access_status, ingest_run_id) VALUES (%s,%s,'mesh',%s,%s,NULL,NULL,'missing',%s)"
         " ON DUPLICATE KEY UPDATE asset_file_id = asset_file_id",
-        [(DATASET, ids[a["oid"]], f"{MESH_DB}::{a['oid']} (not distributed)", f"{MESH_DB}/{a['oid']}", run_id)
+        [(DATASET, ids[a["oid"]], f"{MESH_DB}::{a['oid']}", f"{MESH_DB}::{a['oid']}", run_id)
          for a in alloc])
     return ids
 

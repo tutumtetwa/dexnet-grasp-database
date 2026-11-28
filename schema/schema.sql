@@ -173,6 +173,7 @@ CREATE TABLE objects (
     ingest_run_id     CHAR(36)      NOT NULL,
     PRIMARY KEY (object_id),
     UNIQUE KEY uq_obj_nk (dataset_code, source_object_id),
+    UNIQUE KEY uq_obj_ds (object_id, dataset_code),   -- target of grasps' composite FK
     CONSTRAINT fk_obj_ds  FOREIGN KEY (dataset_code)  REFERENCES dataset_sources (dataset_code),
     CONSTRAINT fk_obj_run FOREIGN KEY (ingest_run_id) REFERENCES ingest_runs (ingest_run_id)
 ) ENGINE=InnoDB;
@@ -207,7 +208,7 @@ CREATE TABLE asset_files (
     object_id         BIGINT        NULL,          -- NULL for shared assets (archives, tensor files)
     asset_kind        VARCHAR(24)   NOT NULL,
     original_location VARCHAR(512)  NOT NULL,      -- archive::inner path as distributed
-    relative_path     VARCHAR(512)  NOT NULL,      -- relative to the data root
+    relative_path     VARCHAR(512)  NOT NULL,      -- relative to the data root; for a missing mesh, the pseudo-path <hdf5 file>::<object key>
     sha256            CHAR(64)      NULL,
     size_bytes        BIGINT        NULL,
     access_status     VARCHAR(16)   NOT NULL,
@@ -315,10 +316,10 @@ CREATE TABLE grasps (
     PRIMARY KEY (grasp_id),
     UNIQUE KEY uq_gr_nk (dataset_code, source_grasp_id),
     UNIQUE KEY uq_gr_obs (observation_id),            -- a Dex-Net datapoint holds exactly one grasp
-    KEY ix_gr_obj (object_id),
+    KEY ix_gr_obj (object_id, dataset_code),
     KEY ix_gr_gripper (gripper_id),
     CONSTRAINT fk_g_ds  FOREIGN KEY (dataset_code)   REFERENCES dataset_sources (dataset_code),
-    CONSTRAINT fk_g_obj FOREIGN KEY (object_id)      REFERENCES objects (object_id),
+    CONSTRAINT fk_g_obj FOREIGN KEY (object_id, dataset_code) REFERENCES objects (object_id, dataset_code),
     CONSTRAINT fk_g_gr  FOREIGN KEY (gripper_id)     REFERENCES grippers (gripper_id),
     CONSTRAINT fk_g_obs FOREIGN KEY (observation_id) REFERENCES observations (observation_id),
     CONSTRAINT fk_g_run FOREIGN KEY (ingest_run_id)  REFERENCES ingest_runs (ingest_run_id),
