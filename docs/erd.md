@@ -100,6 +100,7 @@ erDiagram
         varchar synthesis_joint_name
         double synthesis_lower_rad
         double synthesis_upper_rad
+        varchar synthesis_alias_status
     }
     hand_models {
         varchar gripper_id PK,FK
@@ -109,9 +110,11 @@ erDiagram
         varchar translation_unit
         varchar angle_unit
         varchar quaternion_order
-        varchar mjcf_model_file
-        varchar mjcf_model_commit
+        varchar model_file
+        varchar model_commit
+        varchar menagerie_commit
         varchar synthesis_model_file
+        varchar notes
     }
     ingest_run_files {
         char ingest_run_id PK,FK
@@ -206,12 +209,21 @@ erDiagram
     simulation_protocols {
         varchar protocol_id PK
         varchar dataset_code FK
-        varchar source
+        varchar metric_name FK
         varchar protocol_role
+        varchar source_reference
+        varchar simulator
         double object_mass_kg
         varchar mass_status
-        double position_threshold_m
+        varchar gravity_mode
+        smallint n_directions
+        double hold_duration_s
+        double trans_threshold_m
         double angle_threshold_deg
+        double friction_tangential
+        double friction_torsional
+        double max_initial_penetration_m
+        double timestep_s
         varchar notes
     }
     split_assignments {
@@ -278,6 +290,7 @@ erDiagram
     dataset_sources ||--o{ scenes : "dataset_code"
     ingest_runs ||--o{ scenes : "ingest_run_id"
     dataset_sources ||--o{ simulation_protocols : "dataset_code"
+    metric_definitions ||--o{ simulation_protocols : "metric_name"
     objects ||--o| split_assignments : "object_id"
     ingest_runs ||--o{ split_assignments : "ingest_run_id"
     objects ||--o| team_allocation : "object_id"
