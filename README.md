@@ -3,7 +3,7 @@
 **Team 4:** Saron Gebremichael · Tutu Mtetwa · Eyael Lera
 **Dataset family:** Dex-Net 2.1 (UC Berkeley AUTOLAB bin-picking datasets)
 **Allocation:** `allocation/team_4.csv` (release 2026-11-05): 729 objects, 76,918 datapoints, 581 train / 73 val / 75 test objects
-**Contract:** SHARED_DATABASE_CONTRACT v1.1, as given in *CS430 Project Instructions* §12 and §16
+**Contract:** `SHARED_DATABASE_CONTRACT.md` v1.1 (instructor file, published 2026-11-28; same rules as *CS430 Project Instructions* §12 and §16). `docs/CONTRACT_CHECK.md` compares our database and templates with it value by value.
 
 This repo loads **100% of our allocation** into MySQL 8 from the official archive. The load is reproducible and idempotent, and every row has provenance: an ingest UUID, a relative file path and a SHA-256. The repo also validates the data, runs the required SQL, and writes the six research exports with headers byte-identical to the contract templates.
 
@@ -82,6 +82,7 @@ python -m etl.export --out exports  # six CSVs; header = template, reload + key 
 python tools/gen_data_dictionary.py # docs/DATA_DICTIONARY.csv (fails if a column has no description)
 python tools/gen_query_doc.py       # docs/QUERY_RESULTS.md: each query's tables, columns, rows + object spot-check
 python tools/gen_erd.py             # docs/erd.md + docs/erd.html (print erd.html to docs/erd.pdf)
+python tools/check_contract.py path/to/SHARED_DATABASE_CONTRACT.md   # docs/CONTRACT_CHECK.md; exit 1 on any mismatch
 pytest -q                           # unit tests (no database needed)
 GRASP_DB_TESTS=1 pytest -q          # adds the end-to-end test on a separate grasp_db_test database (synthetic fixture;
                                     # it never touches grasp_db, docs/ or exports/)
@@ -111,8 +112,8 @@ The import takes about one minute. It reads all 153,835 datapoints and keeps the
 | `sql/queries.sql` | contract queries A–H and 12 of our own |
 | `etl/` | `build_db`, `inventory`, `import_dexnet`, `dexnet_parse`, `validate`, `run_sql`, `export`, `common` |
 | `tools/` | generators for the data dictionary, query results, ERD and hand-joint seed; `make_submission.py` (final ZIP) |
-| `templates/` | the six `RESEARCH_EXPORT_*_TEMPLATE.csv` header files (§16) |
-| `docs/` | `QUALITY_CHECKLIST.md`, `QUERY_RESULTS.md`, `group_report.md`, `erd.pdf`/`erd.md`, 3NF, decisions, data quality, `SOURCE_INVENTORY.csv`, `DATA_DICTIONARY.csv`, `VALIDATION_LOG.csv`, `validation_report.md`, `rejection_log.csv`, `fresh_rebuild_test.md`, `final_checklist.md` |
+| `templates/` | the six `RESEARCH_EXPORT_*_TEMPLATE.csv` header files (contract §7; checked by `tools/check_contract.py`) |
+| `docs/` | `CONTRACT_CHECK.md`, `QUALITY_CHECKLIST.md`, `QUERY_RESULTS.md`, `group_report.md`, `erd.pdf`/`erd.md`, 3NF, decisions, data quality, `SOURCE_INVENTORY.csv`, `DATA_DICTIONARY.csv`, `VALIDATION_LOG.csv`, `validation_report.md`, `rejection_log.csv`, `fresh_rebuild_test.md`, `final_checklist.md` |
 | `exports/` | the six research CSVs (manifest gzipped, see `exports/README.md`) |
 | `allocation/team_4.csv` | the instructor's allocation (unchanged) |
 | `docs/GROUP_CONTRIBUTIONS.md` | who did what, with evidence |

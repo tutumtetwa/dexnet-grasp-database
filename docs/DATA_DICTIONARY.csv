@@ -76,6 +76,7 @@ hand_joints,reference,5,mjcf_upper_rad,double,YES,,,joint upper limit in radians
 hand_joints,reference,6,synthesis_joint_name,varchar(64),YES,,,joint name in the model BODex used for synthesis; NULL until the contract's supplied rows are available
 hand_joints,reference,7,synthesis_lower_rad,double,YES,,,synthesis-model lower limit (rad); NULL until supplied (see docs/decisions.md)
 hand_joints,reference,8,synthesis_upper_rad,double,YES,,,synthesis-model upper limit (rad); NULL until supplied (see docs/decisions.md)
+hand_joints,reference,9,synthesis_alias_status,varchar(16),YES,,,same_name or inferred (contract §4.9)
 hand_models,reference,1,gripper_id,varchar(32),NO,PK,grippers.gripper_id,dexterous hand (FK grippers)
 hand_models,reference,2,n_joints,smallint,NO,,,number of joints (length of joint_values)
 hand_models,reference,3,config_width,smallint,NO,,,columns per configuration in the source: 7 + n_joints
@@ -83,9 +84,11 @@ hand_models,reference,4,root_layout,varchar(32),NO,,,"order of the root values: 
 hand_models,reference,5,translation_unit,varchar(8),NO,,,unit of root translation: 'm'
 hand_models,reference,6,angle_unit,varchar(8),NO,,,unit of joint values: 'rad'
 hand_models,reference,7,quaternion_order,varchar(8),NO,,,'wxyz' (w first)
-hand_models,reference,8,mjcf_model_file,varchar(255),NO,,,relative path of the MJCF model in DexGraspBench
-hand_models,reference,9,mjcf_model_commit,varchar(64),NO,,,DexGraspBench commit the MJCF was taken from (d9ea6cf)
-hand_models,reference,10,synthesis_model_file,varchar(255),YES,,,model file BODex used for synthesis; NULL until the contract's supplied rows are available
+hand_models,reference,8,model_file,varchar(255),NO,,,MJCF in DexGraspBench (contract §4.9)
+hand_models,reference,9,model_commit,varchar(64),NO,,,"DexGraspBench commit, full hash"
+hand_models,reference,10,menagerie_commit,varchar(64),YES,,,"MuJoCo Menagerie commit, where the contract names one"
+hand_models,reference,11,synthesis_model_file,varchar(255),YES,,,URDF BODex used for synthesis (BODex commit 06b9a3c)
+hand_models,reference,12,notes,varchar(512),YES,,,"contract notes on the model (tendon coupling, limit disagreements, inferred aliases)"
 ingest_run_files,provenance,1,ingest_run_id,char(36),NO,PK,ingest_runs.ingest_run_id,UUIDv4 of the ingest run that loaded the row (FK ingest_runs)
 ingest_run_files,provenance,2,relative_path,varchar(512),NO,PK,,relative path of a file read by this run (relative to the data root)
 ingest_run_files,provenance,3,sha256,char(64),NO,,,SHA-256 of the file when this run read it; a change on rerun stops the import
@@ -110,7 +113,7 @@ metric_definitions,reference,2,metric_name,varchar(64),NO,UK,,"contract metric n
 metric_definitions,reference,3,dataset_code,varchar(16),NO,index,dataset_sources.dataset_code,dataset the metric belongs to (FK dataset_sources)
 metric_definitions,reference,4,source_field,varchar(255),YES,,,"source tensor field the value comes from (labels, grasp_metrics, grasp_collision_metrics)"
 metric_definitions,reference,5,meaning,varchar(1024),NO,,,"what the value means, as the source documents it (the Dex-Net label is not success)"
-metric_definitions,reference,6,unit,varchar(32),NO,,,"as the contract records it: 'none', 'not stated', 'unknown'"
+metric_definitions,reference,6,unit,varchar(32),NO,,,"as the contract records it: 'none', 'not stated in source', 'unknown'"
 metric_definitions,reference,7,preferred_direction,varchar(8),NO,,,"higher, lower, binary or none"
 metric_definitions,reference,8,invalid_sentinel,double,YES,,,"source value meaning 'invalid', if any"
 metric_definitions,reference,9,documented_threshold,double,YES,,,metadata only; never applied
@@ -162,13 +165,22 @@ scenes,data,7,source_member_keys,text,YES,,,"pile_id_mappings.json key, verbatim
 scenes,data,8,ingest_run_id,char(36),NO,index,ingest_runs.ingest_run_id,UUIDv4 of the ingest run that loaded the row (FK ingest_runs)
 simulation_protocols,reference,1,protocol_id,varchar(64),NO,PK,,contract protocol id (BODex reference rows)
 simulation_protocols,reference,2,dataset_code,varchar(16),NO,index,dataset_sources.dataset_code,dataset (FK dataset_sources)
-simulation_protocols,reference,3,source,varchar(128),NO,,,where the protocol is documented
+simulation_protocols,reference,3,metric_name,varchar(64),NO,index,metric_definitions.metric_name,the metric this protocol may have produced
 simulation_protocols,reference,4,protocol_role,varchar(16),NO,,,what the protocol is used for
-simulation_protocols,reference,5,object_mass_kg,double,YES,,,"object mass used in simulation, if stated"
-simulation_protocols,reference,6,mass_status,varchar(16),NO,,,whether the mass is confirmed (contract: unconfirmed for BODex)
-simulation_protocols,reference,7,position_threshold_m,double,YES,,,position tolerance in metres
-simulation_protocols,reference,8,angle_threshold_deg,double,YES,,,angle tolerance in degrees
-simulation_protocols,reference,9,notes,varchar(512),YES,,,free-text notes from the contract
+simulation_protocols,reference,5,source_reference,varchar(255),NO,,,"where the protocol is documented (paper section or code branch, commit and file)"
+simulation_protocols,reference,6,simulator,varchar(32),YES,,,simulator the protocol runs in
+simulation_protocols,reference,7,object_mass_kg,double,YES,,,"object mass used in simulation, if stated"
+simulation_protocols,reference,8,mass_status,varchar(16),NO,,,whether the mass is confirmed (contract: unconfirmed for BODex)
+simulation_protocols,reference,9,gravity_mode,varchar(128),YES,,,how gravity or an external force is applied
+simulation_protocols,reference,10,n_directions,smallint,YES,,,number of load directions tested
+simulation_protocols,reference,11,hold_duration_s,double,YES,,,hold time in seconds (per direction for the code protocols)
+simulation_protocols,reference,12,trans_threshold_m,double,YES,,,translation tolerance in metres
+simulation_protocols,reference,13,angle_threshold_deg,double,YES,,,angle tolerance in degrees
+simulation_protocols,reference,14,friction_tangential,double,YES,,,tangential friction coefficient
+simulation_protocols,reference,15,friction_torsional,double,YES,,,torsional friction coefficient
+simulation_protocols,reference,16,max_initial_penetration_m,double,YES,,,"largest allowed initial hand-object penetration, metres"
+simulation_protocols,reference,17,timestep_s,double,YES,,,simulation timestep in seconds; NULL when the contract states none
+simulation_protocols,reference,18,notes,varchar(512),YES,,,free-text notes from the contract
 split_assignments,data,1,object_id,bigint,NO,PK,objects.object_id,internal surrogate id of the object (never exported)
 split_assignments,data,2,split,varchar(8),NO,,,"train, val or test, exactly as assigned in team_4.csv"
 split_assignments,data,3,split_origin,varchar(64),NO,,,'primary_object_split_v1' (instructor's assignment)

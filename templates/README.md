@@ -1,6 +1,6 @@
 # Export templates
 
-The six `RESEARCH_EXPORT_*_TEMPLATE.csv` files hold the header row of each research export, as listed in *CS430 Project Instructions* §16 (contract v1.1):
+The six `RESEARCH_EXPORT_*_TEMPLATE.csv` files hold the header row of each research export, as listed in *CS430 Project Instructions* §16 and `SHARED_DATABASE_CONTRACT.md` §7 (v1.1); `tools/check_contract.py` confirms they are identical:
 
 | Template | Export | Columns |
 |---|---|---:|

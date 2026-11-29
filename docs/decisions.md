@@ -1,6 +1,6 @@
 # Decisions (Team 4, Dex-Net 2.1)
 
-## Fixed by the contract (Project Instructions §12, §16) and implemented as written
+## Fixed by the contract (`SHARED_DATABASE_CONTRACT.md` v1.1; Project Instructions §12, §16) and implemented as written
 
 | Topic | Contract rule | Where |
 |---|---|---|
@@ -26,8 +26,9 @@
 | 5 | Mesh | `mesh_relpath` empty; each object gets one `asset_files` row (kind `mesh`, `access_status = missing`, no SHA-256) whose path is the pseudo-path `gqcnn_train_dataset_3dnet_kit.hdf5::<object key>`: the key inside the undistributed mesh database (`team_4.csv` mesh_reference), not a real file | Never invent geometry, but make the gap queryable (§19); hard check + query E5 |
 | 6 | Large export | `export_manifest.csv` (~144 MB) is committed as a byte-identical `.csv.gz` | GitHub's 100 MB file limit; submit the plain CSV in the course ZIP |
 | 7 | Rerun | New run row, no data row touched. A changed SHA-256 stops the import; rebuild. | §12.5 |
-| 8 | Templates | `RESEARCH_EXPORT_*_TEMPLATE.csv` recreated from the column lists in §16 (the template files themselves were not in our materials) | If the instructor's files differ, replace them; `etl/export.py` then follows them and fails on any missing column |
+| 8 | Templates | `RESEARCH_EXPORT_*_TEMPLATE.csv` built from the column lists in Project Instructions §16 before the template files reached us; on 2026-11-28 `tools/check_contract.py` confirmed all six headers are identical to `SHARED_DATABASE_CONTRACT.md` §7 | Header = contract, character for character (`docs/CONTRACT_CHECK.md`) |
 | 9 | Grasp natural key | `grasps` carries `dataset_code`; UNIQUE (dataset_code, source_grasp_id) and UNIQUE (observation_id). A rerun that meets an existing key for a different object or datapoint stops the import | §11.1 step 2; §12.5 "fail loudly" |
 | 10 | Non-finite source values | An allocated datapoint with NaN/inf in its pose, camera or metric values would be rejected and written to `docs/rejection_log.csv` (with its run counts), because MySQL DOUBLE can't store NaN. `load_pose_finite` is still recorded for every loaded grasp. The reference run found **0** such rows, so no grasp was dropped | Rejecting only what can't be stored (§12.5); revisit if the other Dex-Net team stores NULL + flag instead |
 | 11 | Frame and unit strings | `gripper` → `depth_image`, `px` are our names: the contract leaves Dex-Net frames open and says to record them or mark them `unknown` (§12.13 rule 6). Depth (m) and angles (rad) are named in the pose JSON keys | Recorded, not unknown, because the README defines them. To agree with Team 1 (also Dex-Net) before the merge |
-| 12 | Hand synthesis fields | `hand_models.synthesis_model_file` and `hand_joints.synthesis_*` are NULL: §12.10 says the full rows are "supplied with the contract", and those files weren't in our materials. MJCF names and limits are loaded from DexGraspBench d9ea6cf | BODex-only tables, empty of grasps for Team 4. Load the supplied rows verbatim when available |
+| 12 | Hand reference rows | `hand_models` follows contract §4.9: model file and full DexGraspBench commit, Menagerie commit where named, synthesis URDF (BODex 06b9a3c) and the contract's notes. `hand_joints` names and MJCF limits come from the DexGraspBench d9ea6cf MJCFs and match the contract's joint order; `synthesis_joint_name`, `synthesis_*_rad` and `synthesis_alias_status` stay NULL because the contract says those rows come with `fusion_reference_ddl.sql`, which we haven't received | BODex-only tables, with no grasps for Team 4. Load the DDL's rows verbatim if it is published |
+| 13 | `simulation_protocols` columns | The 18 columns of contract §4.10, values from its table; `simulator = 'MuJoCo'` (the §4.2 metric meaning names the authors' MuJoCo test); `timestep_s` NULL because the contract gives none; FK `metric_name` → `metric_definitions` | Contract §4.10 |

@@ -89,9 +89,11 @@ CREATE TABLE hand_models (
     translation_unit    VARCHAR(8)   NOT NULL,
     angle_unit          VARCHAR(8)   NOT NULL,
     quaternion_order    VARCHAR(8)   NOT NULL,
-    mjcf_model_file     VARCHAR(255) NOT NULL,
-    mjcf_model_commit   VARCHAR(64)  NOT NULL,
-    synthesis_model_file VARCHAR(255) NULL,
+    model_file          VARCHAR(255) NOT NULL,   -- MJCF in DexGraspBench (contract §4.9)
+    model_commit        VARCHAR(64)  NOT NULL,   -- DexGraspBench commit, full hash
+    menagerie_commit    VARCHAR(64)  NULL,       -- MuJoCo Menagerie commit, where the contract names one
+    synthesis_model_file VARCHAR(255) NULL,      -- URDF BODex used for synthesis (BODex commit 06b9a3c)
+    notes               VARCHAR(512) NULL,
     PRIMARY KEY (gripper_id),
     CONSTRAINT fk_hm_gr    FOREIGN KEY (gripper_id) REFERENCES grippers (gripper_id),
     CONSTRAINT ck_hm_width CHECK (config_width = n_joints + 7),
@@ -107,23 +109,34 @@ CREATE TABLE hand_joints (
     synthesis_joint_name    VARCHAR(64)  NULL,
     synthesis_lower_rad     DOUBLE       NULL,
     synthesis_upper_rad     DOUBLE       NULL,
+    synthesis_alias_status  VARCHAR(16)  NULL,   -- same_name or inferred (contract §4.9)
     PRIMARY KEY (gripper_id, joint_index),
     UNIQUE KEY uq_hj_name (gripper_id, joint_name),
     CONSTRAINT fk_hj_hm FOREIGN KEY (gripper_id) REFERENCES hand_models (gripper_id),
-    CONSTRAINT ck_hj_idx CHECK (joint_index >= 0)
+    CONSTRAINT ck_hj_idx CHECK (joint_index >= 0),
+    CONSTRAINT ck_hj_alias CHECK (synthesis_alias_status IS NULL OR synthesis_alias_status IN ('same_name','inferred'))
 ) ENGINE=InnoDB;
 
 -- Documented protocols that may have produced bodex_sim_pass_6dir (§12.11).
 CREATE TABLE simulation_protocols (
-    protocol_id         VARCHAR(64)   NOT NULL,
-    dataset_code        VARCHAR(16)   NOT NULL,
-    source              VARCHAR(128)  NOT NULL,
-    protocol_role       VARCHAR(16)   NOT NULL,
-    object_mass_kg      DOUBLE        NULL,
-    mass_status         VARCHAR(16)   NOT NULL,
-    position_threshold_m DOUBLE       NULL,
-    angle_threshold_deg DOUBLE        NULL,
-    notes               VARCHAR(512)  NULL,
+    protocol_id               VARCHAR(64)   NOT NULL,
+    dataset_code              VARCHAR(16)   NOT NULL,
+    metric_name               VARCHAR(64)   NOT NULL,   -- the metric this protocol may have produced
+    protocol_role             VARCHAR(16)   NOT NULL,
+    source_reference          VARCHAR(255)  NOT NULL,
+    simulator                 VARCHAR(32)   NULL,
+    object_mass_kg            DOUBLE        NULL,
+    mass_status               VARCHAR(16)   NOT NULL,
+    gravity_mode              VARCHAR(128)  NULL,
+    n_directions              SMALLINT      NULL,
+    hold_duration_s           DOUBLE        NULL,
+    trans_threshold_m         DOUBLE        NULL,
+    angle_threshold_deg       DOUBLE        NULL,
+    friction_tangential       DOUBLE        NULL,
+    friction_torsional        DOUBLE        NULL,
+    max_initial_penetration_m DOUBLE        NULL,
+    timestep_s                DOUBLE        NULL,
+    notes                     VARCHAR(512)  NULL,
     PRIMARY KEY (protocol_id),
     CONSTRAINT fk_sp_ds   FOREIGN KEY (dataset_code) REFERENCES dataset_sources (dataset_code),
     CONSTRAINT ck_sp_role CHECK (protocol_role IN ('paper','code_main','code_baseline')),
@@ -136,7 +149,7 @@ CREATE TABLE metric_definitions (
     dataset_code         VARCHAR(16)   NOT NULL,
     source_field         VARCHAR(255)  NULL,
     meaning              VARCHAR(1024) NOT NULL,
-    unit                 VARCHAR(32)   NOT NULL,   -- as the contract records it: 'none', 'not stated', 'unknown'
+    unit                 VARCHAR(32)   NOT NULL,   -- as the contract records it: 'none', 'not stated in source', 'unknown'
     preferred_direction  VARCHAR(8)    NOT NULL,
     invalid_sentinel     DOUBLE        NULL,
     documented_threshold DOUBLE        NULL,       -- metadata only; never applied
@@ -149,6 +162,9 @@ CREATE TABLE metric_definitions (
     CONSTRAINT ck_md_dir CHECK (preferred_direction IN ('higher','lower','binary','none')),
     CONSTRAINT ck_md_ns  CHECK (metric_name LIKE CONCAT(dataset_code, '\\_%'))
 ) ENGINE=InnoDB;
+
+ALTER TABLE simulation_protocols
+    ADD CONSTRAINT fk_sp_md FOREIGN KEY (metric_name) REFERENCES metric_definitions (metric_name);
 
 CREATE TABLE validity_checks (
     check_code      VARCHAR(64)   NOT NULL,

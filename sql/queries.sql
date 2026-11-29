@@ -35,15 +35,18 @@ ORDER BY o.source_object_id, g.source_grasp_id
 LIMIT 20;
 
 -- ---------------------------------------------------------------------
--- C. All candidates for one object, with its planar pose, pile and depth
+-- C. All candidates for one object, with its mesh path (contract §6: for Dex-Net the mesh
+--    database isn't distributed, so the path is flagged 'missing'), planar pose, pile and depth
 --    observation. @obj = the first object in allocation/team_4.csv (the spot-check
 --    object in docs/QUERY_RESULTS.md); set it to any key in the allocation.
 -- ---------------------------------------------------------------------
 SET @obj = '1053d2629557ac822187df09898670a9';
 SELECT g.source_grasp_id, p.center_row_px, p.center_col_px, p.depth_m, p.axis_angle_rad,
        p.approach_angle_rad, p.width_px, sc.source_scene_id,
-       ob.source_observation_ref, ob.depth_relpath AS depth_image_file, ob.tensor_row_index AS depth_image_row
+       ob.source_observation_ref, ob.depth_relpath AS depth_image_file, ob.tensor_row_index AS depth_image_row,
+       m.relative_path AS mesh_path, m.access_status AS mesh_access_status
 FROM objects o
+LEFT JOIN asset_files m   ON m.object_id = o.object_id AND m.asset_kind = 'mesh'
 JOIN grasps g             ON g.object_id = o.object_id
 JOIN grasp_planar_poses p ON p.grasp_id = g.grasp_id
 JOIN observations ob      ON ob.observation_id = g.observation_id
@@ -85,9 +88,9 @@ LEFT JOIN object_physical_properties p ON p.object_id = o.object_id
 GROUP BY o.source_object_id
 HAVING n_property_rows <> 3;
 
--- E3. metrics whose unit is not documented ('not stated' / 'unknown' as the contract records them)
+-- E3. metrics whose unit is not documented ('not stated in source' / 'unknown' as the contract records them)
 SELECT metric_name, unit, preferred_direction FROM metric_definitions
-WHERE dataset_code = 'dexnet21' AND unit IN ('not stated', 'unknown');
+WHERE dataset_code = 'dexnet21' AND unit IN ('not stated in source', 'unknown');
 
 -- E4. grasp poses whose frame or unit is 'unknown' (contract marker), by dataset.
 --     Expected for Team 4: 0 rows. Dex-Net poses record gripper -> depth_image in px

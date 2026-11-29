@@ -4,7 +4,7 @@
 |---|---|---|---|
 | 1 | Allocation CSV used unchanged; 100% of allocated objects/files loaded | ✅ | `allocation/team_4.csv` SHA-256 `b299d597…af08b6` = release `SHA256SUMS`; 729/729 objects, 76,918/76,918 datapoints (`docs/validation_report.md`, Q1) |
 | 2 | Checksums recorded; no dataset files inside the ZIP | ✅ | `docs/SOURCE_INVENTORY.csv` (1,564 files), `ingest_run_files`; `tools/make_submission.py` refuses `.npz/.npy/.zip/.h5` and `data/` |
-| 3 | Reference tables seeded with contract spellings only | ✅ | `schema/seed_reference_data.sql`, `schema/seed_hand_joints.sql` (contract §12.4, §12.8, §12.10, §12.11) |
+| 3 | Reference tables seeded with contract spellings only | ✅ | `schema/seed_reference_data.sql`, `schema/seed_hand_joints.sql`; `docs/CONTRACT_CHECK.md`: all values match `SHARED_DATABASE_CONTRACT.md` §4 |
 | 4 | Ingest runs use UUIDv4; file hashes present; rejection log exists | ✅ | `ck_run_uuid` CHECK; `ingest_run_files`; `docs/rejection_log.csv` (header only: 0 rejected) |
 | 5 | Idempotent rerun demonstrated (no duplicate natural keys) | ✅ | reference run imported twice: 2 run rows, 0 data rows changed; hard check "duplicate grasp natural keys" = 0 |
 | 6 | All required validity flags written; metrics not rewritten by flags | ✅ | `load_pose_finite`, `load_planar_params_complete` × 76,918 grasps (query G) |
