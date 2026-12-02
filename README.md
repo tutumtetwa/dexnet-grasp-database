@@ -17,6 +17,16 @@ This repo loads **100% of our allocation** into MySQL 8 from the official archiv
 
 > No dataset files are in this repo. Download them from the official source (§2).
 
+## Who worked on what
+
+| Member | Owns | Files | Query they explain | Integrity check they explain |
+|---|---|---|---|---|
+| **Tutu Mtetwa** | Database design and import | `schema/schema.sql`, `etl/import_dexnet.py`, `etl/build_db.py`, `docs/design_3nf.md`, `docs/erd.pdf` | Q11: full lineage of one grasp back to its source file and SHA-256 | Idempotent rerun / SHA-256 unchanged across runs |
+| **Saron Gebremichael** | SQL and data quality | `sql/queries.sql`, `sql/views.sql`, `etl/validate.py`, `docs/QUALITY_CHECKLIST.md`, `docs/QUERY_RESULTS.md` | Q3: share of grasps planned by the supervisor per subset | Exactly 3 metric rows per grasp; the label is not a success label |
+| **Eyael Lera** | Source, reproducibility and exports | `etl/inventory.py`, `etl/export.py`, `docs/SOURCE_INVENTORY.csv`, `exports/`, README §2–3, `docs/fresh_rebuild_test.md` | Q6: piles that contain the most of our objects | Loaded = allocated datapoints for every object |
+
+Each member's own explanation is in `docs/member_notes/`, and the detailed log is in `docs/GROUP_CONTRIBUTIONS.md`.
+
 ## 1. Environment
 
 | Component | Version tested |
