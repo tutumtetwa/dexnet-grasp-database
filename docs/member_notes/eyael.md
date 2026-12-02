@@ -21,3 +21,5 @@ The top piles are all in the eps_90 subset, for example `dexnet_2.1_eps_90:pile_
 This check makes sure we loaded exactly what the instructor assigned us, with nothing missing and nothing extra. In `etl/validate.py`, "objects whose loaded datapoints != allocated datapoints" compares, for every object in `team_allocation`, the number of grasps loaded with the number in `allocation/team_4.csv`. Two related checks are "allocated objects with no grasps loaded" and "objects in the DB that are not in the allocation".
 
 All three are 0, and the totals match: 729 objects and 76,918 datapoints, allocated and loaded (`docs/validation_report.md`, Q1). For example, the spot-check object `1053d262…` has 19/36/83 datapoints in eps_10/50/90 in both the allocation and the database (`docs/QUERY_RESULTS.md`).
+
+_Reviewed and confirmed by Eyael Lera._
