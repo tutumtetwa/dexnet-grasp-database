@@ -29,3 +29,5 @@ That matches how Dex-Net 2.1 was built: epsilon is the share of random grasps, s
 Every Dex-Net grasp must have exactly three metric rows: the supervisor label, robust epsilon and the collision metric. In `etl/validate.py`, "grasps without exactly 3 Dex-Net metric rows" groups `grasp_metrics` by grasp and counts any that don't have 3. Our result is 0 (`docs/validation_report.md`).
 
 Two more checks back this up: "supervisor label values other than 0/1" = 0, and "metrics from another dataset attached to a Dex-Net grasp" = 0. In `metric_definitions`, the label is defined as "planned by the supervisor", not "succeeded", so nobody merging the eight databases can read it as a success label by mistake.
+
+_Reviewed and confirmed by Saron Gebremichael._
